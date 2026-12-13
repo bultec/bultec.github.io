@@ -1,0 +1,205 @@
+/* =====================================================================
+   Thèmes de l'interface d'affichage.
+   Le thème clair est défini par défaut dans style.css ; ce fichier
+   surcharge les variables pour « vif » et « nuit ».
+   ===================================================================== */
+
+:root[data-theme="clair"] {
+  color-scheme: light;
+}
+
+/* --- Thème vif : en-tête coloré, contrastes marqués ------------------ */
+
+:root[data-theme="vif"] {
+  color-scheme: light;
+
+  --fond-page: #e8eef8;
+  --degrade-1: #c9dcf6;
+  --degrade-2: #e3d9f2;
+  --fenetre: #eef4fb;
+  --panneau: #ffffff;
+  --blanc: #ffffff;
+
+  --texte: #1b2733;
+  --texte-doux: #556575;
+  --texte-faible: #7f8fa1;
+  --titre-section: #22303f;
+
+  --bord: #c6d6e9;
+  --bord-fort: #a9bfd8;
+  --bord-doux: #dbe6f3;
+  --bord-champ: #d5e1ef;
+
+  --accent: #0b5fc0;
+  --accent-fonce: #084a97;
+  --accent-clair: #e1efff;
+  --accent-clair-survol: #d3e6ff;
+
+  --erreur-fond: #fdecea;
+  --erreur-bord: #f3c3be;
+  --erreur-texte: #a3261e;
+
+  --entete-degrade: linear-gradient(115deg, #0a2f6b 0%, #1156b0 55%, #1d74d8 100%);
+  --entete-texte: #ffffff;
+  --entete-sous-texte: #d5e4f8;
+  --entete-bord: #0a2f6b;
+  --icone-fond: rgba(255, 255, 255, 0.14);
+  --icone-texte: #ffffff;
+  --icone-bord: rgba(255, 255, 255, 0.32);
+
+  --badge-fond: rgba(255, 255, 255, 0.16);
+  --badge-texte: #ffffff;
+  --badge-doux-fond: rgba(255, 255, 255, 0.1);
+  --badge-doux-texte: #e8f1fd;
+  --badge-doux-bord: rgba(255, 255, 255, 0.3);
+
+  --etat-fond: rgba(255, 255, 255, 0.14);
+  --etat-texte: #f4f8ff;
+  --etat-bord: rgba(255, 255, 255, 0.28);
+  --etat-voyant: #ffb4a8;
+  --etat-connecte: #b8ffd4;
+  --etat-connecte-fond: rgba(60, 205, 125, 0.25);
+  --etat-connecte-bord: rgba(140, 255, 190, 0.45);
+
+  --bouton-entete-fond: rgba(255, 255, 255, 0.12);
+  --bouton-entete-texte: #ffffff;
+  --bouton-entete-bord: rgba(255, 255, 255, 0.4);
+  --bouton-entete-survol: rgba(255, 255, 255, 0.24);
+  --bouton-primaire-fond: #ffffff;
+  --bouton-primaire-texte: #0a3576;
+  --bouton-primaire-survol: #e9f3ff;
+  --bouton-connecte-fond: rgba(70, 215, 135, 0.25);
+  --bouton-connecte-texte: #eafff2;
+  --bouton-connecte-bord: rgba(150, 255, 195, 0.5);
+  --bouton-connecte-survol: rgba(70, 215, 135, 0.38);
+  --commande-fond: rgba(255, 255, 255, 0.1);
+  --commande-texte: #ffffff;
+  --commande-bord: rgba(255, 255, 255, 0.32);
+  --commande-survol: rgba(255, 255, 255, 0.22);
+  --commande-danger-fond: rgba(255, 130, 120, 0.2);
+  --commande-danger-texte: #ffe0dc;
+  --commande-danger-bord: rgba(255, 180, 172, 0.5);
+  --commande-danger-survol: rgba(255, 130, 120, 0.32);
+  --separateur-fond: rgba(255, 255, 255, 0.35);
+
+  --bouton-secondaire-fond: #e1efff;
+  --bouton-secondaire-texte: #084a97;
+  --bouton-secondaire-bord: #bcd7f7;
+  --bouton-secondaire-survol: #d3e6ff;
+
+  --ligne-paire: #f7fafd;
+  --fond-pre: #f5f8fc;
+  --texte-pre: #1f2a36;
+
+  --graphique-grille: #e3e9f2;
+  --graphique-texte: #0000ff;
+  --graphique-legende: #1f2328;
+
+  --rayon-panneau: 12px;
+  --rayon-controle: 7px;
+  --ombre-panneau: 0 12px 28px rgba(9, 42, 88, 0.12);
+}
+
+/* --- Thème nuit ------------------------------------------------------- */
+
+:root[data-theme="nuit"] {
+  color-scheme: dark;
+
+  --fond-page: #0e131a;
+  --degrade-1: #132235;
+  --degrade-2: #1e1830;
+  --fenetre: #161c25;
+  --panneau: #181f29;
+  --blanc: #1a222d;
+
+  --texte: #e6ebf2;
+  --texte-doux: #a3aebd;
+  --texte-faible: #7a8797;
+  --titre-section: #d6dde7;
+
+  --bord: #2c3542;
+  --bord-fort: #3a4555;
+  --bord-doux: #232b36;
+  --bord-champ: #2b3441;
+
+  --accent: #5aa9ff;
+  --accent-fonce: #8cc4ff;
+  --accent-clair: #172638;
+  --accent-clair-survol: #1f3147;
+
+  --rouge: #ff8f86;
+  --erreur-fond: #3a1d1b;
+  --erreur-bord: #5a2b27;
+  --erreur-texte: #ffb3ac;
+
+  --entete-degrade: linear-gradient(115deg, #151d29, #10151d);
+  --entete-texte: #f0f4fa;
+  --entete-sous-texte: #9fabb9;
+  --entete-bord: #2c3542;
+  --icone-fond: #182b40;
+  --icone-texte: #7cbcff;
+  --icone-bord: #28415c;
+
+  --badge-fond: #1a2c42;
+  --badge-texte: #9ecbff;
+  --badge-doux-fond: #202833;
+  --badge-doux-texte: #a8b3c1;
+  --badge-doux-bord: #303a48;
+
+  --etat-fond: #202833;
+  --etat-texte: #a8b3c1;
+  --etat-bord: #303a48;
+  --etat-voyant: #6f7c8c;
+  --etat-connecte: #6ee7a0;
+  --etat-connecte-fond: #14301f;
+  --etat-connecte-bord: #265e3d;
+
+  --bouton-entete-fond: #1d2733;
+  --bouton-entete-texte: #d7e5f5;
+  --bouton-entete-bord: #334154;
+  --bouton-entete-survol: #263444;
+  --bouton-primaire-fond: #2f7fd6;
+  --bouton-primaire-texte: #ffffff;
+  --bouton-primaire-survol: #3f92ea;
+  --bouton-connecte-fond: #1a3a28;
+  --bouton-connecte-texte: #8ef0b7;
+  --bouton-connecte-bord: #2d6647;
+  --bouton-connecte-survol: #224a34;
+  --commande-fond: #1e2733;
+  --commande-texte: #dfe7f1;
+  --commande-bord: #334154;
+  --commande-survol: #263242;
+  --commande-danger-fond: #35211f;
+  --commande-danger-texte: #ffb3ac;
+  --commande-danger-bord: #543431;
+  --commande-danger-survol: #432a27;
+  --separateur-fond: #3a4555;
+
+  --bouton-secondaire-fond: #1b2c42;
+  --bouton-secondaire-texte: #9ecbff;
+  --bouton-secondaire-bord: #2f4763;
+  --bouton-secondaire-survol: #233a55;
+
+  --ligne-paire: #1d2530;
+  --fond-pre: #111720;
+  --texte-pre: #dce4ee;
+
+  --graphique-grille: #2a323e;
+  --graphique-texte: #8fb8ff;
+  --graphique-legende: #dfe6ef;
+  --pastille-contour: rgba(255, 255, 255, 0.18);
+
+  --rayon-panneau: 10px;
+  --rayon-controle: 6px;
+  --ombre-panneau: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Le fond de l'en-tête vif est sombre : l'anneau de focus doit rester
+   visible sur les boutons translucides. */
+:root[data-theme="vif"] .barre-actions :focus-visible {
+  outline-color: #ffffff;
+}
+
+:root[data-theme="nuit"] .barre-actions :focus-visible {
+  outline-color: #cfe6ff;
+}

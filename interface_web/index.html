@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Sciences - Affichage des mesures</title>
+  <script>
+    /*
+     * Applique le thème mémorisé avant le premier rendu pour éviter un
+     * flash de la feuille de style claire. localStorage peut être bloqué
+     * en file:// : on retombe alors sur le thème clair.
+     */
+    (function () {
+      var theme = "clair";
+      try {
+        var memorise = window.localStorage.getItem("ws-theme");
+        if (memorise === "clair" || memorise === "vif" || memorise === "nuit") {
+          theme = memorise;
+        }
+      } catch (erreur) {
+        /* Stockage indisponible : thème clair par défaut. */
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+
+  <header class="barre-titre">
+    <div class="titre-bloc">
+      <span class="icone-app" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h3l2-6 4 12 3-8 2 2h4"/>
+        </svg>
+      </span>
+      <div class="titre-texte">
+        <h1 class="titre-app" id="titre-experience">Affichage des mesures</h1>
+        <p class="sous-titre" id="sous-titre">
+          <span id="texte-sous-titre">Données de démonstration</span>
+          <span class="badges">
+            <span class="badge" id="badge-mode">Temporel</span>
+            <span class="badge badge-doux" id="badge-source">Démonstration</span>
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="barre-actions" role="group" aria-label="Connexion et commandes">
+      <span class="etat-serie" id="etat-serie" data-etat="deconnecte">
+        <span class="voyant" aria-hidden="true"></span>
+        <span id="texte-etat-serie">Déconnecté</span>
+      </span>
+      <button class="bouton-action bouton-principal" type="button"
+              id="btn-connexion" aria-pressed="false"
+              title="Choisir un port série (9600 bauds)">
+        Connecter
+      </button>
+      <label class="champ-abscisse" id="bloc-abscisse" hidden>
+        <span id="libelle-abscisse">Abscisse</span>
+        <input type="text" id="valeur-abscisse" inputmode="decimal"
+               autocomplete="off" spellcheck="false"
+               aria-label="Valeur d'abscisse">
+      </label>
+      <span class="separateur" aria-hidden="true"></span>
+      <div class="actions-commandes" id="actions-commandes"></div>
+    </div>
+  </header>
+
+  <main class="contenu">
+
+    <aside class="panneau-informations" aria-label="Informations sur l'expérience">
+      <div class="panneau-entete">
+        <h2>Informations</h2>
+        <button class="bouton-secondaire" type="button" id="btn-charger-fichier"
+                title="Charger une configuration .json ou une esquisse .ino">
+          Charger un fichier…
+        </button>
+        <input type="file" id="fichier-config"
+               accept=".json,.ino,application/json,text/plain" hidden>
+      </div>
+      <div class="panneau-corps">
+
+        <p class="message-fichier" id="erreur-fichier" role="alert" hidden></p>
+
+        <details class="section-info" open>
+          <summary>Expérience</summary>
+          <dl class="liste-infos" id="infos-experience"></dl>
+        </details>
+
+        <details class="section-info" id="section-series" open>
+          <summary>Séries</summary>
+          <ul class="liste-series" id="liste-series"></ul>
+        </details>
+
+        <details class="section-info" id="section-axes" open>
+          <summary>Axes</summary>
+          <dl class="liste-infos" id="infos-axes"></dl>
+        </details>
+
+        <details class="section-info" id="section-arduino" open>
+          <summary>Arduino</summary>
+          <dl class="liste-infos" id="infos-arduino"></dl>
+        </details>
+
+        <details class="section-info" id="section-commandes" open>
+          <summary>Commandes</summary>
+          <div class="reponse-serie" id="bloc-reponse" hidden>
+            <span class="reponse-serie-titre">Réponse Arduino</span>
+            <pre id="reponse-serie"></pre>
+          </div>
+          <ul class="liste-commandes" id="liste-commandes"></ul>
+          <p class="note note-commandes">
+            Les boutons correspondants sont dans la barre supérieure.
+          </p>
+        </details>
+
+      </div>
+    </aside>
+
+    <section class="panneau-visualisation" aria-label="Visualisation des mesures">
+
+      <div class="barre-onglets" role="tablist" aria-label="Modes d'affichage">
+        <button class="onglet" type="button" role="tab" id="onglet-graphique"
+                aria-controls="panneau-graphique" aria-selected="true" tabindex="0">
+          Graphique
+        </button>
+        <button class="onglet" type="button" role="tab" id="onglet-tableau"
+                aria-controls="panneau-tableau" aria-selected="false" tabindex="-1">
+          Tableau
+        </button>
+        <button class="onglet" type="button" role="tab" id="onglet-donnees"
+                aria-controls="panneau-donnees" aria-selected="false" tabindex="-1">
+          Données
+        </button>
+      </div>
+
+      <div class="panneaux">
+
+        <section class="panneau panneau-graphique" role="tabpanel"
+                 id="panneau-graphique" aria-labelledby="onglet-graphique">
+          <div class="cadre-graphique">
+            <canvas id="graphique" role="img"
+                    aria-label="Graphique des mesures">Votre navigateur ne prend pas en charge le canevas HTML.</canvas>
+            <p class="message-graphique" id="message-graphique" hidden>
+              Aucune mesure chargée : la configuration est prête pour
+              l'acquisition.
+            </p>
+          </div>
+        </section>
+
+        <section class="panneau panneau-tableau" role="tabpanel"
+                 id="panneau-tableau" aria-labelledby="onglet-tableau" hidden>
+          <div class="tableau-defilant">
+            <table class="mesures" id="tableau-mesures">
+              <caption class="sr-only">Tableau des mesures de démonstration</caption>
+            </table>
+          </div>
+        </section>
+
+        <section class="panneau panneau-donnees" role="tabpanel"
+                 id="panneau-donnees" aria-labelledby="onglet-donnees" hidden>
+
+          <div class="bloc-donnees">
+            <div class="bloc-donnees-entete">
+              <h3>Configuration</h3>
+              <div class="bloc-donnees-actions">
+                <span class="statut-copie" id="statut-copie" aria-live="polite"></span>
+                <button class="bouton-secondaire" type="button" id="btn-copier">
+                  Copier
+                </button>
+              </div>
+            </div>
+            <pre id="json-configuration"></pre>
+          </div>
+
+          <div class="bloc-donnees">
+            <div class="bloc-donnees-entete">
+              <h3>Aperçu des mesures</h3>
+            </div>
+            <p class="note" id="note-mesures"></p>
+            <pre id="json-mesures"></pre>
+          </div>
+
+        </section>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="barre-etat">
+    <div class="barre-etat-texte">
+      <span id="barre-etat">Données de démonstration</span>
+      <span class="statut-action" id="statut-action" aria-live="polite"></span>
+    </div>
+    <div class="choix-theme" role="group" aria-label="Thème d'affichage">
+      <span class="choix-theme-libelle">Thème</span>
+      <button class="bouton-theme" type="button" data-theme-cible="clair"
+              aria-pressed="true">Clair</button>
+      <button class="bouton-theme" type="button" data-theme-cible="vif"
+              aria-pressed="false">Vif</button>
+      <button class="bouton-theme" type="button" data-theme-cible="nuit"
+              aria-pressed="false">Nuit</button>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="message-erreur">
+      Cette page nécessite JavaScript pour afficher le graphique et les
+      informations de configuration.
+    </p>
+  </noscript>
+
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="js/donnees-exemple.js" defer></script>
+  <script src="js/affichage.js" defer></script>
+</body>
+</html>
