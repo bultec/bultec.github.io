@@ -1,8 +1,10 @@
 # Interface web d'affichage des mesures
 
-Cette interface regroupe les étapes 1 à 3 du nouveau mode d'affichage des
+Cette interface regroupe les étapes 1 à 4 du nouveau mode d'affichage des
 pages générées par `cree_interface_mesure` : rendu autonome, chargement
-d'une configuration et liaison série réelle avec Web Serial.
+d'une configuration, liaison série réelle avec Web Serial et configuration
+intégrée au démarrage. Elle ajoute la copie des mesures aux formats Python
+et tableur.
 
 ## Étape 1 : affichage de démonstration
 
@@ -15,7 +17,8 @@ L'interface affiche :
   - **Tableau** des mesures ;
   - **Données** avec la configuration JSON et un aperçu des mesures ;
 - en haut, une zone d'actions avec l'état de la liaison, le bouton
-  `Connecter` et les boutons de commande issus de la configuration.
+  `Connecter`, les boutons de commande issus de la configuration et les
+  boutons de copie des mesures.
 
 Au démarrage, les données sont fictives : charge puis décharge d'un
 condensateur à travers une résistance, sur 10 secondes, avec deux séries :
@@ -106,6 +109,37 @@ Pour les tests sans Arduino, `js/affichage.js` accepte un objet
 simule l'absence de Web Serial. Ce point d'entrée sert uniquement aux
 tests automatisés.
 
+## Copie des mesures
+
+En modes `point` et `temporel`, deux boutons apparaissent à droite des
+boutons de commande :
+
+- **Copier Python** : listes Python, une par grandeur, avec des passages
+  à la ligne réglés par `car_par_ligne` ;
+- **Copier tableur** : texte tabulé compatible avec Regressi, avec une
+  ligne de titres et une ligne d'unités.
+
+Ils sont désactivés tant qu'aucune mesure n'est disponible et masqués en
+mode `commande`. La copie utilise `navigator.clipboard` ; si l'API est
+indisponible ou refusée, l'interface se replie sur
+`document.execCommand("copy")`, puis signale l'échec dans le pied de page.
+
+Le format Python reprend les noms de l'ancienne page : `t` en mode
+temporel, grandeur de l'axe X en mode point, puis les grandeurs des
+séries. `tableau_masjuscule` met ces noms en majuscules. Les valeurs sont
+copiées telles qu'elles ont été mesurées, sans appliquer l'arrondi
+d'affichage, avec `None` pour une mesure absente ; les unités ne figurent
+pas dans ce format. Les noms sont repris littéralement : une grandeur
+comme `Δt` ne forme pas un identifiant Python valide, il faut alors
+préférer le format tableur ou renommer la série.
+
+Le format tableur commence par `Mesures Arduino`, puis une ligne
+d'en-têtes, une ligne d'unités et une ligne par mesure. La première
+colonne est `t` en mode temporel, ou la grandeur de l'axe X en mode point.
+Les valeurs sont séparées par des tabulations, sans tabulation finale.
+Le champ `tableur` de la configuration n'est plus nécessaire pour choisir
+le format : les deux boutons restent disponibles.
+
 ## Graphique
 
 Le rendu reprend celui de `cree_interface_mesure` :
@@ -195,6 +229,40 @@ Une configuration intégrée valide ne dépend pas de
 `js/donnees-exemple.js` ; ce fichier reste nécessaire au repli de
 démonstration.
 
+## Notebook
+
+`source/web_sciences.py` expose `get_interface(configuration)` et la
+classe `WebSciences`. La configuration est le même objet JSON que
+ci-dessus, fourni sous forme de dictionnaire, de chaîne JSON ou de chemin
+de fichier :
+
+```python
+from IPython.display import HTML, display
+from web_sciences import get_interface
+
+config = {
+    "version": 2,
+    "mode": "point",
+    "titre": "Célérité des ultrasons dans l'air",
+    "axes": {"x_grandeur": "d", "x_unite": "cm",
+             "y_grandeur": "Δt", "y_unite": "µs"},
+    "commandes": [{"texte_bouton": "Mesure", "arduino": "mesure"}],
+    "series": [{"grandeur": "Δt", "unite": "µs"}],
+}
+
+display(HTML(get_interface(config)))
+```
+
+La fonction lit les assets locaux de `interface_web` et les inline dans
+une page complète, placée dans un iframe isolé. Aucune requête réseau
+n'est faite. Web Serial reste disponible lorsque le notebook est servi en
+HTTPS (Binder, par exemple) et que le navigateur l'autorise.
+
+`get_page(configuration)` renvoie la page complète sans iframe, pour
+l'enregistrer dans un fichier autonome. L'ancienne API fondée sur le code
+JavaScript `my_init` n'est plus acceptée : `tests/demo.ipynb` montre les
+configurations équivalentes.
+
 ## Données de démonstration
 
 Le fichier `js/donnees-exemple.js` expose un objet global
@@ -236,15 +304,15 @@ sous l'étiquette « ancienne page ».
    site, par exemple `https://web-sciences.fr/interface-mesures/`, avec
    des chemins relatifs et sans appel réseau. Le même dossier reste
    utilisable en local. La configuration au démarrage
-   (`window.INTERFACE_CONFIG`) est déjà en place pour les contextes qui
-   ne peuvent pas ouvrir de fichier, en particulier le notebook
-   `source/web_sciences.py` sur Binder. Capytale n'est pas visé : Web
-   Serial y est bloqué.
+   (`window.INTERFACE_CONFIG`) est en place, et le notebook
+   `source/web_sciences.py` charge désormais la même interface avec une
+   configuration JSON. Capytale n'est pas visé : Web Serial y est bloqué.
 2. **Retrait de l'ancienne page.** Lorsque la parité sera assurée et la
    transition terminée, supprimer `source/web_sciences_complet.html`,
    `js/modele-page.js`, `outils/encoder_modele.js` et la génération de
    `my_init`, dans la version web comme dans la version Python du
    générateur. Les pages HTML déjà générées restent autonomes.
 3. **Options complémentaires** à reprendre de l'ancienne page avant son
-   retrait, selon les besoins : copie presse-papier, suppression du
-   dernier point, export au format tableur.
+   retrait, selon les besoins : suppression du dernier point en mode
+   `point`. La copie presse-papier et l'export tableur sont désormais
+   disponibles dans l'interface.

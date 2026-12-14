@@ -66,6 +66,20 @@
       </label>
       <span class="separateur" aria-hidden="true"></span>
       <div class="actions-commandes" id="actions-commandes"></div>
+      <span class="separateur" id="separateur-copie" aria-hidden="true"
+            hidden></span>
+      <div class="actions-copie" id="actions-copie" hidden>
+        <button class="bouton-action" type="button"
+                id="btn-copier-python"
+                title="Copier les mesures sous forme de listes Python">
+          Copier Python
+        </button>
+        <button class="bouton-action" type="button"
+                id="btn-copier-tableur"
+                title="Copier les mesures au format tableur (Regressi)">
+          Copier tableur
+        </button>
+      </div>
     </div>
   </header>
 
@@ -169,7 +183,7 @@
               <div class="bloc-donnees-actions">
                 <span class="statut-copie" id="statut-copie" aria-live="polite"></span>
                 <button class="bouton-secondaire" type="button" id="btn-copier">
-                  Copier
+                  Copier la configuration
                 </button>
               </div>
             </div>

@@ -388,6 +388,24 @@ p {
   gap: 8px;
 }
 
+.actions-copie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Zone hors écran utilisée pour le repli de la copie presse-papier
+   lorsque navigator.clipboard n'est pas disponible. */
+.zone-copie {
+  position: fixed;
+  top: -1000px;
+  left: -1000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
 .bouton-commande {
   color: var(--commande-texte);
   background: var(--commande-fond);

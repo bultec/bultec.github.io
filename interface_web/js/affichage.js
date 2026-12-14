@@ -17,6 +17,8 @@
  *
  * Étape 4 : configuration intégrée via window.INTERFACE_CONFIG, pour les
  * contextes sans sélecteur de fichier (notebook, page de partage).
+ *
+ * Étape 5 : copie des mesures aux formats Python et tableur (Regressi).
  */
 (function () {
   /* Palette par défaut de Chart.js, celle qu'utilise réellement
@@ -1080,6 +1082,197 @@
     });
   }
 
+  /* --- Copie des mesures ------------------------------------------------ */
+
+  function valeurPython(valeur) {
+    if (valeur === null || valeur === undefined || valeur === "") {
+      return "None";
+    }
+    const nombre = Number(valeur);
+    return isFinite(nombre) ? String(nombre) : "None";
+  }
+
+  function nomTableauPython(nom, majuscules) {
+    const valeur = texte(nom, "x");
+    return majuscules ? valeur.toUpperCase() : valeur;
+  }
+
+  function tableauPython(nom, valeurs, nbCar) {
+    const morceaux = (valeurs || []).map(valeurPython);
+    if (!morceaux.length) {
+      return nom + " = []";
+    }
+
+    const debut = nom + " = [";
+    const lignes = [];
+    let ligne = debut;
+    morceaux.forEach(function (morceau, indice) {
+      const fin = indice < morceaux.length - 1 ? ", " : "";
+      const ajout = morceau + fin;
+      if (ligne !== debut && ligne.length + ajout.length > nbCar) {
+        lignes.push(ligne.replace(/\s+$/, ""));
+        ligne = "    " + ajout;
+      } else {
+        ligne += ajout;
+      }
+    });
+    lignes.push(ligne + "]");
+    return lignes.join("\n");
+  }
+
+  function construireTextePython(config, mesures) {
+    const abscisse = mesures.abscisse || [];
+    const valeurs = mesures.valeurs || [];
+    const nbCar = Math.max(20, parseInt(config.car_par_ligne, 10) || 70);
+    const majuscules = Boolean(config.tableau_masjuscule);
+    const nomX = config.mode === "temporel"
+      ? (majuscules ? "T" : "t")
+      : nomTableauPython(config.axes.x_grandeur, majuscules);
+    const blocs = [tableauPython(nomX, abscisse, nbCar)];
+
+    (config.series || []).forEach(function (serie, indice) {
+      blocs.push(tableauPython(
+        nomTableauPython(serie.grandeur, majuscules),
+        valeurs[indice] || [],
+        nbCar
+      ));
+    });
+    return blocs.join("\n");
+  }
+
+  function valeurTableur(valeur) {
+    if (valeur === null || valeur === undefined || valeur === "") {
+      return "";
+    }
+    const nombre = Number(valeur);
+    return isFinite(nombre) ? String(nombre) : "";
+  }
+
+  function construireTexteTableur(config, mesures) {
+    const abscisse = mesures.abscisse || [];
+    const valeurs = mesures.valeurs || [];
+    const series = config.series || [];
+    const entetes = [config.mode === "temporel"
+      ? "t"
+      : texte(config.axes.x_grandeur, "x")];
+    const unites = [texte(config.axes.x_unite)];
+
+    series.forEach(function (serie) {
+      entetes.push(texte(serie.grandeur));
+      unites.push(texte(serie.unite));
+    });
+
+    const lignes = [
+      "Mesures Arduino",
+      entetes.join("\t"),
+      unites.join("\t")
+    ];
+    for (let indice = 0; indice < abscisse.length; indice += 1) {
+      const cellules = [valeurTableur(abscisse[indice])];
+      series.forEach(function (serie, position) {
+        cellules.push(valeurTableur((valeurs[position] || [])[indice]));
+      });
+      lignes.push(cellules.join("\t"));
+    }
+    return lignes.join("\n") + "\n";
+  }
+
+  async function copierTexte(texteCopie) {
+    try {
+      if (navigator.clipboard
+          && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(texteCopie);
+        return true;
+      }
+    } catch (erreur) {
+      /* Repli ci-dessous : certains contextes refusent l'API Clipboard. */
+    }
+
+    const zone = creerElement("textarea", "zone-copie");
+    zone.value = texteCopie;
+    zone.setAttribute("readonly", "");
+    zone.setAttribute("aria-hidden", "true");
+    zone.tabIndex = -1;
+    document.body.appendChild(zone);
+    zone.select();
+    let reussi = false;
+    try {
+      reussi = document.execCommand("copy");
+    } catch (erreur) {
+      reussi = false;
+    }
+    document.body.removeChild(zone);
+    return reussi;
+  }
+
+  function signalerCopieMesures(bouton, message) {
+    const libelle = bouton.getAttribute("data-libelle")
+      || bouton.textContent.trim();
+    bouton.setAttribute("data-libelle", libelle);
+    bouton.textContent = message;
+    window.setTimeout(function () {
+      bouton.textContent = libelle;
+    }, 2500);
+  }
+
+  function rafraichirCopieMesures() {
+    const groupe = $("#actions-copie");
+    const separateur = $("#separateur-copie");
+    if (!groupe) {
+      return;
+    }
+
+    const config = vue.config;
+    const mesures = vue.mesures || {};
+    const points = (mesures.abscisse || []).length;
+    const visible = Boolean(config) && config.mode !== "commande";
+
+    groupe.hidden = !visible;
+    if (separateur) {
+      separateur.hidden = !visible;
+    }
+    Array.prototype.forEach.call(
+      groupe.querySelectorAll("button"),
+      function (bouton) {
+        bouton.disabled = !visible || points === 0;
+      }
+    );
+  }
+
+  function initialiserCopieMesures() {
+    [
+      ["#btn-copier-python", "python", "Python"],
+      ["#btn-copier-tableur", "tableur", "tableur"]
+    ].forEach(function (definition) {
+      const bouton = $(definition[0]);
+      if (!bouton) {
+        return;
+      }
+      bouton.addEventListener("click", async function () {
+        if (!vue.config || !vue.mesures) {
+          return;
+        }
+        if (!(vue.mesures.abscisse || []).length) {
+          annoncer("Aucune mesure à copier.");
+          return;
+        }
+
+        const contenu = definition[1] === "tableur"
+          ? construireTexteTableur(vue.config, vue.mesures)
+          : construireTextePython(vue.config, vue.mesures);
+        const reussi = await copierTexte(contenu);
+        if (reussi) {
+          signalerCopieMesures(bouton, "Copié !");
+          annoncer("Mesures copiées au format " + definition[2] + ".");
+        } else {
+          signalerCopieMesures(bouton, "Copie impossible");
+          annoncer("Copie impossible : le navigateur a refusé l'accès "
+            + "au presse-papier.");
+        }
+      });
+    });
+  }
+
   /* --- Thèmes ---------------------------------------------------------- */
 
   function recolorerGraphique(graphique) {
@@ -1338,6 +1531,7 @@
     remplirDonnees(vue.config, vue.mesures);
     mettreAJourBarreEtat();
     mettreAJourMessageGraphique();
+    rafraichirCopieMesures();
   }
 
   function signalerNouvelleMesure() {
@@ -2028,6 +2222,7 @@
       : construireGraphique(config, mesures, precision);
 
     construireActions(config);
+    rafraichirCopieMesures();
     rafraichirConnexion();
     mettreAJourBarreEtat();
     ajusterOngletsSelonMode();
@@ -2095,6 +2290,7 @@
     initialiserEvenementsSerie();
     initialiserThemes();
     initialiserCopie();
+    initialiserCopieMesures();
     initialiserRedimensionnement();
     initialiserChargement();
 
@@ -2109,5 +2305,12 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", initialiser);
+  /* Le script peut être chargé normalement, en différé, ou injecté après
+     coup dans une page déjà chargée (notebook). Dans ce dernier cas,
+     DOMContentLoaded ne se produira plus : on initialise immédiatement. */
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialiser);
+  } else {
+    initialiser();
+  }
 })();
