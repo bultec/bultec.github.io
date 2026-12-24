@@ -175,9 +175,11 @@ La génération applique les mêmes validations que la version Python :
   est acceptée et produit une série ou une abscisse calculée ; une broche
   non vide doit respecter `[A-Za-z0-9_]+`.
 
-Le nom de sortie reçoit automatiquement l'extension `.html` si nécessaire
-(le nom de l'esquisse sans cette extension sert de repli). Les erreurs sont
-affichées dans une boîte de dialogue.
+Le nom de sortie est utilisé sans extension pour l'esquisse et la
+configuration JSON (le nom de l'esquisse sert de repli). Lors de la
+génération de l'ancienne page HTML, l'extension `.html` est ajoutée si
+nécessaire (`essai` → `essai.html`). Les erreurs sont affichées dans une
+boîte de dialogue.
 
 Selon le navigateur, l'écriture se fait de deux façons :
 
@@ -204,8 +206,9 @@ Selon le navigateur, l'écriture se fait de deux façons :
   */
   ```
 - **Enregistrer la configuration…** produit un JSON portant le même nom
-  que le fichier HTML de sortie (`essai.html` → `essai.json`). C'est le
-  format attendu par `source/interface_web`, seul ou via le bloc
+  que la sortie, sans son éventuelle extension HTML (`essai` ou
+  `essai.html` → `essai.json`). C'est le format attendu par
+  `source/interface_web`, seul ou via le bloc
   `CONFIG_JSON` de l'esquisse. L'onglet **Configuration JSON** montre ce
   même contenu avant l'enregistrement : il peut être copié tel quel dans
   `get_interface` du notebook.

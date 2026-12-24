@@ -931,7 +931,10 @@ window.WebSciences = window.WebSciences || {};
     const nPoints = entier(ard.points, 100);
     const rapide = Boolean(ard.rapide);
     const declenchementFront = Boolean(ard.declenchement_front);
-    const nomHtml = String(config.nom_html || "").replace(/\*\//g, "* /");
+    const nomHtmlBrut = String(config.nom_html || "").trim();
+    const nomHtml = (nomHtmlBrut
+      ? (/\.html?$/i.test(nomHtmlBrut) ? nomHtmlBrut : nomHtmlBrut + ".html")
+      : "").replace(/\*\//g, "* /");
     const nom = String(nomEsquisse || ard.nom || "esquisse").replace(/\*\//g, "* /");
     const abscisseArduino = mode === "point" && !config.abscisse_is_saisie;
     const avecStop = mode === "temporel"

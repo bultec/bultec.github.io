@@ -7,7 +7,7 @@ window.WebSciences = window.WebSciences || {};
 (function (WS) {
   "use strict";
 
-  WS.NOM_SORTIE_DEFAUT = "interface_arduino.html";
+  WS.NOM_SORTIE_DEFAUT = "interface_arduino";
 
   WS.MODES = ["point", "temporel", "commande"];
 

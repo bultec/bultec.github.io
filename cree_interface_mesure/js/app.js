@@ -1982,9 +1982,10 @@
     generationEnCours = true;
     try {
       const html = WS.construirePage(config);
+      const nomHtml = WS.nomFichierHtml(config.nom_html);
       const resultat = await WS.ecrireGeneration({
         html: html,
-        nomHtml: config.nom_html
+        nomHtml: nomHtml
       });
 
       definirStatut(

@@ -197,14 +197,19 @@ window.WebSciences = window.WebSciences || {};
         + "ou un espace."
       );
     }
-    if (!/\.(html?|htm)$/i.test(resultat)) {
+    return resultat;
+  }
+
+  function nomFichierHtml(nom, defaut) {
+    let resultat = validerNomSortie(nom, defaut);
+    if (!/\.html?$/i.test(resultat)) {
       resultat += ".html";
     }
     return resultat;
   }
 
-  function nomConfigurationJSON(nomHtml, defaut) {
-    const nom = validerNomSortie(nomHtml, defaut || WS.NOM_SORTIE_DEFAUT);
+  function nomConfigurationJSON(nomSortie, defaut) {
+    const nom = validerNomSortie(nomSortie, defaut || WS.NOM_SORTIE_DEFAUT);
     return nom.replace(/\.[^./\\]*$/, "") + ".json";
   }
 
@@ -740,6 +745,7 @@ window.WebSciences = window.WebSciences || {};
   /* --- Export --------------------------------------------------------- */
 
   WS.validerNomSortie = validerNomSortie;
+  WS.nomFichierHtml = nomFichierHtml;
   WS.nomConfigurationJSON = nomConfigurationJSON;
   WS.validerConfig = validerConfig;
   WS.validerArduino = validerArduino;
