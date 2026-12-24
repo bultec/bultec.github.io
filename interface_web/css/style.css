@@ -63,6 +63,9 @@
   --etat-connecte-fond: #e5f5eb;
   --etat-connecte-bord: #b9e2c9;
 
+  /* Voyant « marche » des tuiles, sur fond de panneau */
+  --tuile-marche: #1f8a4c;
+
   /* Boutons de l'en-tête */
   --bouton-entete-fond: #ffffff;
   --bouton-entete-texte: #0f55a4;
@@ -395,6 +398,21 @@ p {
   gap: 8px;
 }
 
+.actions-copie[hidden] {
+  display: none;
+}
+
+.actions-suppression {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions-suppression[hidden] {
+  display: none;
+}
+
 /* Zone hors écran utilisée pour le repli de la copie presse-papier
    lorsque navigator.clipboard n'est pas disponible. */
 .zone-copie {
@@ -404,6 +422,16 @@ p {
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+.bouton-commande.est-active {
+  color: var(--commande-danger-texte);
+  background: var(--commande-danger-fond);
+  border-color: var(--commande-danger-bord);
+}
+
+.bouton-commande.est-active:hover:not(:disabled) {
+  background: var(--commande-danger-survol);
 }
 
 .bouton-commande {
@@ -785,6 +813,351 @@ table.mesures tbody tr:hover {
   background: var(--accent-clair);
 }
 
+/* --- Onglet Tuiles ----------------------------------------------------- */
+
+.panneau-tuiles {
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.note-tuiles {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.tuiles-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.tuiles-actions[hidden] {
+  display: none;
+}
+
+.tuiles-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+.tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 128px;
+  padding: 13px 14px 15px;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.tuile-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tuile-titres {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tuile-cle {
+  align-self: flex-start;
+  padding: 1px 6px;
+  font-family: var(--police-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--texte-doux);
+  background: var(--fond-pre);
+  border: 1px solid var(--bord-champ);
+  border-radius: 999px;
+}
+
+.tuile-titre {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+
+.tuile-supprimer {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: -3px -5px 0 0;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--texte-faible);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tuile-supprimer:hover {
+  color: var(--erreur-texte);
+  background: var(--erreur-fond);
+}
+
+.tuile-supprimer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tuile-corps {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tuile-valeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--texte);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tuile-nombre {
+  font: inherit;
+}
+
+.tuile-valeur-texte {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tuile-unite {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--texte-doux);
+}
+
+.tuile-jauge {
+  height: 8px;
+  overflow: hidden;
+  background: var(--bord-doux);
+  border-radius: 999px;
+}
+
+.tuile-jauge-remplissage {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.tuile-bornes {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--texte-faible);
+  font-variant-numeric: tabular-nums;
+}
+
+.tuile-voyant-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tuile-voyant {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--etat-voyant);
+  box-shadow: inset 0 0 0 1px rgba(24, 34, 50, 0.16);
+}
+
+.tuile-voyant[data-etat="marche"] {
+  background: var(--tuile-marche);
+}
+
+.tuile-voyant[data-etat="arret"] {
+  background: var(--texte-faible);
+}
+
+.tuile-voyant[data-etat="alerte"] {
+  background: var(--rouge);
+}
+
+.tuile-voyant-libelle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tuile-texte {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tuile-en-attente {
+  color: var(--texte-faible);
+  font-style: italic;
+}
+
+.tuiles-vide {
+  margin: 0;
+  padding: 18px;
+  color: var(--texte-doux);
+  text-align: center;
+  border: 1px dashed var(--bord);
+  border-radius: var(--rayon-panneau);
+}
+
+/* --- Tuile de commande paramétrée ------------------------------------- */
+
+.tuile-commande-parametree .tuile-corps {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.commande-parametre-libelle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+.commande-parametre-saisie {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.commande-parametre-champ {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texte);
+  background: var(--fond-pre);
+  border: 1px solid var(--bord-champ);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.commande-parametre-champ:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.commande-parametre-envoyer {
+  align-self: flex-start;
+}
+
+.commande-parametre-erreur {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--erreur-texte);
+}
+
+/* --- Tuile graphe ------------------------------------------------------ */
+
+.tuile[data-tuile-type="graphe"] {
+  grid-column: span 2;
+}
+
+.tuile-corps-graphe {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.tuile-graphe-cadre {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+
+.tuile-graphe-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.tuile-graphe-vide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--texte-faible);
+  text-align: center;
+  pointer-events: none;
+}
+
+.tuile-graphe-vide[hidden] {
+  display: none;
+}
+
+.tuile-graphe-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tuile-effacer {
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--bouton-secondaire-texte);
+  background: var(--bouton-secondaire-fond);
+  border: 1px solid var(--bouton-secondaire-bord);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.tuile-effacer:hover {
+  background: var(--bouton-secondaire-survol);
+}
+
+.tuile-effacer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* --- Onglet Données ---------------------------------------------------- */
 
 .panneau-donnees {
@@ -836,13 +1209,18 @@ table.mesures tbody tr:hover {
   cursor: pointer;
 }
 
-.bouton-secondaire:hover {
+.bouton-secondaire:hover:not(:disabled) {
   background: var(--bouton-secondaire-survol);
 }
 
 .bouton-secondaire:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.bouton-secondaire:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .bloc-donnees pre {
@@ -954,6 +1332,35 @@ table.mesures tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 3px;
+}
+
+.barre-etat-liens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.lien-generateur {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-fonce);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.lien-generateur:hover {
+  border-bottom-color: currentColor;
+}
+
+.lien-generateur:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.lien-generateur[hidden] {
+  display: none;
 }
 
 .choix-theme-libelle {
@@ -1088,8 +1495,21 @@ table.mesures tbody tr:hover {
     padding: 7px 12px;
   }
 
-  .choix-theme {
+  .barre-etat-liens {
     width: 100%;
+    justify-content: space-between;
+  }
+
+  .choix-theme {
+    width: auto;
     justify-content: flex-start;
+  }
+
+  .tuile[data-tuile-type="graphe"] {
+    grid-column: auto;
+  }
+
+  .tuile-graphe-cadre {
+    height: 190px;
   }
 }

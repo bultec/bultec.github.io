@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Sciences - Créateur d'interface de mesure</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="fenetre" id="fenetre">
+
+    <header class="barre-titre">
+      <span class="icone-app" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h3l2-6 4 12 3-8 2 2h4"/>
+        </svg>
+      </span>
+      <span class="titre-app">Web Sciences - Créateur d'interface de mesure</span>
+      <div class="controles-fenetre" aria-hidden="true">
+        <button class="controle" type="button" title="Réduire (démonstration)">&#x2013;</button>
+        <button class="controle" type="button" title="Agrandir (démonstration)">&#x25A1;</button>
+        <button class="controle controler-fermer" type="button" title="Fermer (démonstration)">&#x2715;</button>
+      </div>
+    </header>
+
+    <nav class="barre-menu" aria-label="Menu principal">
+      <div class="menu" id="menu-fichier">
+        <button class="menu-declencheur" type="button" aria-haspopup="true"
+                aria-expanded="false" aria-controls="menu-fichier-liste">Fichier</button>
+        <ul class="menu-liste" id="menu-fichier-liste" role="menu" hidden>
+          <li role="none">
+            <button class="menu-item" type="button" role="menuitem" data-action="nouvelle">
+              Nouvelle configuration
+            </button>
+          </li>
+          <li class="menu-separateur" role="separator"></li>
+          <li role="none">
+            <button class="menu-item" type="button" role="menuitem" data-action="charger-json">
+              Charger une configuration JSON…
+            </button>
+          </li>
+          <li role="none">
+            <button class="menu-item" type="button" role="menuitem" data-action="charger-esquisse">
+              Charger une esquisse Arduino…
+            </button>
+          </li>
+          <li role="none">
+            <button class="menu-item" type="button" role="menuitem" data-action="enregistrer">
+              Enregistrer la configuration…
+            </button>
+          </li>
+          <li class="menu-separateur" role="separator"></li>
+          <li role="none">
+            <button class="menu-item" type="button" role="menuitem" data-action="quitter">
+              Quitter
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="contenu">
+
+      <fieldset class="groupe cadre-sortie">
+        <legend>Sortie</legend>
+        <div class="ligne-sortie">
+          <label for="nom-sortie">Nom de sortie :</label>
+          <input type="text" id="nom-sortie" value="interface_arduino.html"
+                 spellcheck="false" autocomplete="off">
+          <button class="btn" type="button" id="btn-parcourir">Parcourir…</button>
+        </div>
+      </fieldset>
+
+      <div class="notebook">
+        <div class="onglets" role="tablist" aria-label="Sections de configuration">
+          <button class="onglet actif" type="button" role="tab" id="onglet-experience"
+                  data-onglet="experience" aria-controls="panneau-experience"
+                  aria-selected="true">Expérience</button>
+          <button class="onglet" type="button" role="tab" id="onglet-commandes"
+                  data-onglet="commandes" aria-controls="panneau-commandes"
+                  aria-selected="false" tabindex="-1">Commandes</button>
+          <button class="onglet" type="button" role="tab" id="onglet-series"
+                  data-onglet="series" aria-controls="panneau-series"
+                  aria-selected="false" tabindex="-1">Séries</button>
+          <button class="onglet" type="button" role="tab" id="onglet-axes"
+                  data-onglet="axes" aria-controls="panneau-axes"
+                  aria-selected="false" tabindex="-1">Axes</button>
+          <button class="onglet" type="button" role="tab" id="onglet-tuiles"
+                  data-onglet="tuiles" aria-controls="panneau-tuiles"
+                  aria-selected="false" tabindex="-1">Tuiles</button>
+          <button class="onglet" type="button" role="tab" id="onglet-arduino"
+                  data-onglet="arduino" aria-controls="panneau-arduino"
+                  aria-selected="false" tabindex="-1">Arduino</button>
+          <button class="onglet" type="button" role="tab" id="onglet-apercu-arduino"
+                  data-onglet="apercu-arduino" aria-controls="panneau-apercu-arduino"
+                  aria-selected="false" tabindex="-1">Aperçu Arduino</button>
+          <button class="onglet" type="button" role="tab" id="onglet-configuration"
+                  data-onglet="configuration" aria-controls="panneau-configuration"
+                  aria-selected="false" tabindex="-1">Configuration JSON</button>
+        </div>
+
+        <div class="panneaux">
+
+          <!-- Expérience ------------------------------------------------- -->
+          <section class="panneau actif" id="panneau-experience" role="tabpanel"
+                   aria-labelledby="onglet-experience">
+            <fieldset class="groupe">
+              <legend>Mode de fonctionnement</legend>
+              <div class="options-mode">
+                <label class="radio">
+                  <input type="radio" name="mode" value="point">
+                  <span>Par point</span>
+                </label>
+                <label class="radio">
+                  <input type="radio" name="mode" value="temporel" checked>
+                  <span>Temporel</span>
+                </label>
+                <label class="radio">
+                  <input type="radio" name="mode" value="commande">
+                  <span>Commande</span>
+                </label>
+              </div>
+              <p class="aide" id="description-mode"></p>
+            </fieldset>
+
+            <fieldset class="groupe">
+              <legend>Graphique et copie</legend>
+              <div class="grille-formulaire">
+                <label for="titre-graphe">Titre du graphique :</label>
+                <input type="text" id="titre-graphe" class="sur-deux-colonnes"
+                       value="Tension" autocomplete="off">
+
+                <label for="precision">Précision :</label>
+                <div class="champ-avec-suffixe sur-deux-colonnes">
+                  <input type="number" id="precision" class="champ-court"
+                         value="3" min="1" max="15" step="1">
+                  <span>chiffres significatifs</span>
+                </div>
+
+                <label for="car-par-ligne">Caractères par ligne :</label>
+                <div class="champ-avec-suffixe sur-deux-colonnes">
+                  <input type="number" id="car-par-ligne" class="champ-court"
+                         value="70" min="20" max="200" step="1">
+                  <span>lors de la copie presse-papier</span>
+                </div>
+              </div>
+              <label class="case">
+                <input type="checkbox" id="tableur">
+                <span>Copie au format tableur</span>
+              </label>
+              <label class="case">
+                <input type="checkbox" id="tableau-majuscule">
+                <span>Noms des tableaux en majuscules</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="groupe">
+              <legend>Options du mode</legend>
+              <label class="case">
+                <input type="checkbox" id="stop-possible">
+                <span>Ajouter un bouton Stop (mesures temporelles longues)</span>
+              </label>
+              <label class="case">
+                <input type="checkbox" id="abscisse-saisie" checked>
+                <span>L'abscisse est saisie par l'utilisateur
+                  (sinon elle est envoyée par Arduino)</span>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Commandes -------------------------------------------------- -->
+          <section class="panneau panneau-liste" id="panneau-commandes" role="tabpanel"
+                   aria-labelledby="onglet-commandes" hidden>
+            <p class="aide" id="note-commandes"></p>
+            <div class="zone-liste">
+              <div class="table-donnees table-commandes">
+                <div class="entete-table" aria-hidden="true">
+                  <span>Texte du bouton / Titre de la carte</span>
+                  <span>Commande Arduino</span>
+                  <span>Périodique</span>
+                  <span>Intervalle (ms)</span>
+                  <span></span>
+                </div>
+                <div id="commandes-lignes"></div>
+              </div>
+            </div>
+            <div class="actions-panneau">
+              <button class="btn" type="button" id="btn-ajouter-commande">
+                Ajouter une commande
+              </button>
+            </div>
+          </section>
+
+          <!-- Tuiles ----------------------------------------------------- -->
+          <section class="panneau panneau-liste" id="panneau-tuiles" role="tabpanel"
+                   aria-labelledby="onglet-tuiles" hidden>
+            <p class="aide" id="note-tuiles"></p>
+            <div class="zone-liste">
+              <div class="table-donnees table-tuiles">
+                <div class="entete-table" aria-hidden="true">
+                  <span>Clé</span>
+                  <span>Type</span>
+                  <span>Titre</span>
+                  <span>Grandeur</span>
+                  <span>Unité</span>
+                  <span>Voie</span>
+                  <span>Mesure</span>
+                  <span>Min</span>
+                  <span>Max</span>
+                  <span></span>
+                </div>
+                <div id="tuiles-lignes"></div>
+              </div>
+            </div>
+            <div class="actions-panneau">
+              <button class="btn" type="button" id="btn-ajouter-tuile">
+                Ajouter une tuile
+              </button>
+            </div>
+          </section>
+
+          <!-- Séries ----------------------------------------------------- -->
+          <section class="panneau panneau-liste" id="panneau-series" role="tabpanel"
+                   aria-labelledby="onglet-series" hidden>
+            <p class="aide" id="note-series"></p>
+            <div class="zone-liste">
+              <div class="table-donnees table-series">
+                <div class="entete-table" aria-hidden="true">
+                  <span>Grandeur</span>
+                  <span>Unité</span>
+                  <span></span>
+                </div>
+                <div id="series-lignes"></div>
+              </div>
+            </div>
+            <div class="actions-panneau">
+              <button class="btn" type="button" id="btn-ajouter-serie">
+                Ajouter une série
+              </button>
+            </div>
+          </section>
+
+          <!-- Axes ------------------------------------------------------- -->
+          <section class="panneau" id="panneau-axes" role="tabpanel"
+                   aria-labelledby="onglet-axes" hidden>
+            <div class="grille-axes">
+              <span></span>
+              <span class="entete-colonne">Grandeur</span>
+              <span class="entete-colonne">Unité</span>
+
+              <label for="axe-x-grandeur">Axe X :</label>
+              <input type="text" id="axe-x-grandeur" value="t" autocomplete="off">
+              <input type="text" id="axe-x-unite" value="s" autocomplete="off">
+
+              <label for="axe-y-grandeur">Axe Y :</label>
+              <input type="text" id="axe-y-grandeur" value="U" autocomplete="off">
+              <input type="text" id="axe-y-unite" value="V" autocomplete="off">
+            </div>
+            <div class="actions-panneau">
+              <button class="btn" type="button" id="btn-copier-serie">
+                Copier la 1ʳᵉ série sur l'axe Y
+              </button>
+            </div>
+            <p class="aide" id="note-axes"></p>
+          </section>
+
+          <!-- Arduino ---------------------------------------------------- -->
+          <section class="panneau panneau-liste" id="panneau-arduino" role="tabpanel"
+                   aria-labelledby="onglet-arduino" hidden>
+            <p class="aide">
+              L'esquisse Arduino (.ino) et la configuration JSON sont générées
+              ensemble dans un dossier portant le nom de l'esquisse. Complète
+              les TODO du sketch.
+            </p>
+
+            <div class="zone-liste zone-arduino">
+              <fieldset class="groupe" id="fs-arduino-fichier">
+                <legend>Fichier et conversion</legend>
+                <div class="grille-formulaire grille-arduino">
+                  <label for="arduino-nom">Nom de l'esquisse :</label>
+                  <input type="text" id="arduino-nom" class="sur-deux-colonnes"
+                         autocomplete="off">
+                  <span class="petit-aide sur-deux-colonnes">
+                    Laisser vide pour reprendre le nom de sortie.
+                  </span>
+
+                  <label for="arduino-vref">Tension de référence (V) :</label>
+                  <div class="champ-avec-suffixe sur-deux-colonnes">
+                    <input type="number" id="arduino-vref" class="champ-court"
+                           value="5.0" min="0.1" max="100" step="0.1">
+                    <span>5.0 sur un Arduino Uno</span>
+                  </div>
+
+                  <label for="arduino-adc">Valeur max ADC :</label>
+                  <div class="champ-avec-suffixe sur-deux-colonnes">
+                    <input type="number" id="arduino-adc" class="champ-court"
+                           value="1023" min="1" max="65535" step="1">
+                    <span>1023 (Uno, 10 bits) ou 4095 (ESP32, 12 bits)</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="groupe" id="fs-arduino-series">
+                <legend>Broches des séries</legend>
+                <div class="table-donnees table-arduino-series">
+                  <div class="entete-table" aria-hidden="true">
+                    <span>Série</span>
+                    <span>Broche</span>
+                    <span>Type</span>
+                  </div>
+                  <div id="arduino-series-lignes"></div>
+                </div>
+              </fieldset>
+
+              <fieldset class="groupe" id="fs-arduino-abscisse" hidden>
+                <legend>Abscisse envoyée par l'Arduino</legend>
+                <div class="ligne-champs">
+                  <label for="arduino-abscisse-pin">Broche :</label>
+                  <input type="text" id="arduino-abscisse-pin" class="champ-broche"
+                         autocomplete="off">
+                  <label for="arduino-abscisse-type">Type :</label>
+                  <select id="arduino-abscisse-type" class="champ-type">
+                    <option value="tension">Tension (V)</option>
+                    <option value="brut">Valeur brute</option>
+                    <option value="numerique">Numérique (0/1)</option>
+                    <option value="duree">Durée (µs)</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <fieldset class="groupe" id="fs-arduino-tempo" hidden>
+                <legend>Acquisition temporelle</legend>
+                <div class="grille-formulaire grille-arduino grille-deux">
+                  <label for="arduino-duree">Durée (ms) :</label>
+                  <input type="number" id="arduino-duree" class="champ-court"
+                         value="10000" min="1" max="3600000" step="100">
+
+                  <label for="arduino-points">Nombre de points :</label>
+                  <input type="number" id="arduino-points" class="champ-court"
+                         value="100" min="1" max="10000" step="1">
+                </div>
+                <div class="ligne-cases">
+                  <label class="case">
+                    <input type="checkbox" id="arduino-rapide">
+                    <span>Acquisition rapide (stocke puis envoie à la fin)</span>
+                  </label>
+                  <label class="case"
+                         title="Ajoute la fonction attendre_declenchement() à compléter dans l'esquisse ; le bouton Stop est ajouté automatiquement à la page.">
+                    <input type="checkbox" id="arduino-declenchement-front">
+                    <span>Déclenchement par front</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Aperçu Arduino --------------------------------------------- -->
+          <section class="panneau panneau-apercu" id="panneau-apercu-arduino"
+                   role="tabpanel" aria-labelledby="onglet-apercu-arduino" hidden>
+            <pre class="apercu-code" id="apercu-arduino" tabindex="0"
+                 aria-label="Aperçu de l'esquisse Arduino générée"><code></code></pre>
+          </section>
+
+          <!-- Configuration JSON ----------------------------------------- -->
+          <section class="panneau panneau-apercu" id="panneau-configuration"
+                   role="tabpanel" aria-labelledby="onglet-configuration" hidden>
+            <pre class="apercu-code" id="apercu-configuration" tabindex="0"
+                 aria-label="Aperçu de la configuration JSON exportée"><code></code></pre>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer class="barre-statut">
+      <p class="statut" id="statut" role="status" aria-live="polite"></p>
+      <div class="actions-statut">
+        <button class="btn" type="button" id="btn-generer-html">
+          Générer l'ancienne page HTML
+        </button>
+        <button class="btn" type="button" id="btn-quitter">Quitter</button>
+        <button class="btn btn-primaire" type="button" id="btn-generer">
+          Générer le fichier Arduino
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dialogue" id="dialogue">
+    <form method="dialog">
+      <h2 id="dialogue-titre">Génération impossible</h2>
+      <p id="dialogue-message"></p>
+      <div class="dialogue-actions">
+        <button class="btn btn-primaire" value="ok" autofocus>OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="fichier-json" accept=".json,application/json" hidden>
+  <input type="file" id="fichier-ino" accept=".ino,text/plain" hidden>
+
+  <script src="js/donnees.js"></script>
+  <script src="js/modele-page.js"></script>
+  <script src="js/apercu.js"></script>
+  <script src="js/generation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -61,6 +61,9 @@
   --etat-connecte-fond: rgba(60, 205, 125, 0.25);
   --etat-connecte-bord: rgba(140, 255, 190, 0.45);
 
+  /* Sur le panneau blanc, le vert clair de l'en-tête serait illisible */
+  --tuile-marche: #157347;
+
   --bouton-entete-fond: rgba(255, 255, 255, 0.12);
   --bouton-entete-texte: #ffffff;
   --bouton-entete-bord: rgba(255, 255, 255, 0.4);
@@ -153,6 +156,8 @@
   --etat-connecte: #6ee7a0;
   --etat-connecte-fond: #14301f;
   --etat-connecte-bord: #265e3d;
+
+  --tuile-marche: #6ee7a0;
 
   --bouton-entete-fond: #1d2733;
   --bouton-entete-texte: #d7e5f5;

@@ -8,7 +8,8 @@
  *
  * Étape 2 : chargement d'une configuration .json ou d'une esquisse .ino via
  * un <input type="file">. Une esquisse est lue en extrayant le bloc
- * CONFIG_JSON_BEGIN / CONFIG_JSON_END qu'elle embarque.
+ * CONFIG_JSON_BEGIN / CONFIG_JSON_END qu'elle embarque dans un commentaire
+ * de bloc.
  *
  * Étape 3 : connexion Web Serial à 9600 bauds. Les commandes sont envoyées
  * sans fin de ligne (comme dans les pages générées par cree_interface_mesure)
@@ -44,8 +45,18 @@
     numerique: "Numérique",
     duree: "Durée"
   };
-  const MARQUEUR_DEBUT = /^\s*\/\/\s*CONFIG_JSON_BEGIN\s*$/;
-  const MARQUEUR_FIN = /^\s*\/\/\s*CONFIG_JSON_END\s*$/;
+  /* Types de tuiles du mode commande et titre par défaut d'une carte sans
+     titre. */
+  const TYPES_TUILE = {
+    valeur: { titreDefaut: "Valeur" },
+    jauge: { titreDefaut: "Jauge" },
+    voyant: { titreDefaut: "Voyant" },
+    texte: { titreDefaut: "Texte" },
+    graphe: { titreDefaut: "Graphe" }
+  };
+  const MOTIF_CLE = /^([A-Za-z0-9_]{1,8})\s*=(.*)$/;
+  const MARQUEUR_DEBUT = /^\s*CONFIG_JSON_BEGIN\s*$/;
+  const MARQUEUR_FIN = /^\s*CONFIG_JSON_END\s*$/;
   const BAUD_RATE = 9600;
 
   const vue = {
@@ -54,6 +65,12 @@
     configOrigine: null,
     mesures: null,
     precision: 3,
+    tuiles: [],
+    tuilesVersion: 0,
+    tuilesVersionRendu: -1,
+    valeurs: {},
+    historiques: {},
+    graphiquesTuiles: {},
     sousTitre: "Données de démonstration",
     etiquetteBarre: "Données de démonstration",
     badgeSource: "Démonstration",
@@ -70,6 +87,7 @@
   let attentePoint = false;
   let minuteriePoint = null;
   let reponseSerie = "";
+  let commandePeriodique = null;
   let abscisseEnCours = null;
   let envoiEnCours = Promise.resolve();
   let tamponSerie = "";
@@ -205,6 +223,85 @@
     conteneur.appendChild(creerElement("li", "vide", texteVide));
   }
 
+  /* --- Tuiles : normalisation ------------------------------------------ */
+
+  function identifiantTuile(valeur) {
+    return String(valeur || "").trim()
+      .replace(/[^A-Za-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function idTuileUnique(base, ids, indice) {
+    let id = identifiantTuile(base);
+    if (!id) {
+      id = "tuile-" + (indice + 1);
+    }
+    let candidat = id;
+    let suffixe = 2;
+    while (ids[candidat]) {
+      candidat = id + "-" + suffixe;
+      suffixe += 1;
+    }
+    ids[candidat] = true;
+    return candidat;
+  }
+
+  function valeurTuile(brute) {
+    if (brute === undefined || brute === null) {
+      return "";
+    }
+    if (typeof brute === "boolean") {
+      return brute ? "marche" : "arret";
+    }
+    return String(brute).trim();
+  }
+
+  function normaliserTuile(brute, indice, ids) {
+    const source = objet(brute);
+    const type = Object.prototype.hasOwnProperty.call(TYPES_TUILE, source.type)
+      ? source.type
+      : "valeur";
+    const modele = TYPES_TUILE[type];
+
+    let min = nombreSerie(source.min);
+    let max = nombreSerie(source.max);
+    if (min === null) {
+      min = 0;
+    }
+    if (max === null || max <= min) {
+      max = min + 100;
+    }
+
+    const precision = parseInt(source.precision, 10);
+    let pointsMax = parseInt(source.points_max, 10);
+    if (!isFinite(pointsMax)) {
+      pointsMax = 300;
+    }
+    pointsMax = Math.min(5000, Math.max(10, pointsMax));
+
+    const modeleTuile = {
+      id: idTuileUnique(source.id, ids, indice),
+      cle: texte(source.cle),
+      type: type,
+      titre: texte(source.titre, modele.titreDefaut),
+      grandeur: texte(source.grandeur),
+      unite: texte(source.unite),
+      arduino_pin: texte(source.arduino_pin),
+      valeur: valeurTuile(source.valeur),
+      min: min,
+      max: max,
+      precision: isFinite(precision) && precision >= 0 && precision <= 10
+        ? precision
+        : null,
+      points_max: pointsMax
+    };
+    const typeMesure = texte(source.type_mesure);
+    if (typeMesure) {
+      modeleTuile.type_mesure = typeMesure;
+    }
+    return modeleTuile;
+  }
+
   /* --- Lecture et normalisation d'une configuration -------------------- */
 
   function normaliserConfig(brut) {
@@ -259,13 +356,52 @@
           && !Array.isArray(commande);
       })
       .map(function (commande) {
-        return {
+        const parametreBrut = commande.parametre;
+        const aParametre = parametreBrut && typeof parametreBrut === "object"
+          && !Array.isArray(parametreBrut);
+        const periodicite = (!aParametre
+          && texte(commande.mode) === "periodique")
+          ? "periodique"
+          : "unique";
+        let intervalle = parseInt(commande.intervalle_ms, 10);
+        if (!isFinite(intervalle)) {
+          intervalle = 1000;
+        }
+        const normalisee = {
           texte_bouton: texte(commande.texte_bouton),
-          arduino: texte(commande.arduino)
+          arduino: texte(commande.arduino),
+          mode: periodicite,
+          intervalle_ms: Math.min(60000, Math.max(50, intervalle))
         };
+        if (aParametre) {
+          const parametre = {
+            libelle: texte(parametreBrut.libelle),
+            variable: texte(parametreBrut.variable),
+            type: "nombre",
+            unite: texte(parametreBrut.unite),
+            defaut: texte(parametreBrut.defaut)
+          };
+          ["min", "max", "pas"].forEach(function (cle) {
+            const valeur = texte(parametreBrut[cle]);
+            if (valeur !== "") {
+              parametre[cle] = valeur;
+            }
+          });
+          normalisee.parametre = parametre;
+        }
+        return normalisee;
       })
       .filter(function (commande) {
         return commande.texte_bouton || commande.arduino;
+      });
+
+    const idsTuiles = {};
+    const tuiles = (Array.isArray(brut.tuiles) ? brut.tuiles : [])
+      .filter(function (tuile) {
+        return tuile && typeof tuile === "object" && !Array.isArray(tuile);
+      })
+      .map(function (tuile, indice) {
+        return normaliserTuile(tuile, indice, idsTuiles);
       });
 
     const ardBrut = objet(brut.arduino);
@@ -309,6 +445,7 @@
       axe_x_point: axeXPoint,
       commandes: commandes,
       series: series,
+      tuiles: tuiles,
       arduino: arduino
     };
   }
@@ -344,7 +481,7 @@
         }
       }
       if (dansBloc) {
-        collecte.push(ligne.replace(/^\s*\/\/\s?/, ""));
+        collecte.push(ligne);
       }
     }
 
@@ -430,6 +567,14 @@
     vue.etiquetteBarre = options.etiquetteBarre || "Configuration chargée";
     vue.badgeSource = options.badgeSource || "Configuration";
     vue.nomFichier = options.nomFichier || "";
+    vue.tuiles = config.tuiles.map(function (tuile) {
+      return Object.assign({}, tuile);
+    });
+    vue.tuilesVersion += 1;
+    vue.valeurs = {};
+    vue.historiques = {};
+    commandePeriodique = null;
+    detruireGraphiquesTuiles();
     reinitialiserSuiviSerie();
     viderAbscisse();
     return config;
@@ -480,6 +625,13 @@
             config.commandes.length + (config.commandes.length > 1
               ? " commandes"
               : " commande")
+          );
+        }
+        if (config.tuiles.length) {
+          morceaux.push(
+            config.tuiles.length + (config.tuiles.length > 1
+              ? " tuiles"
+              : " tuile")
           );
         }
         annoncer("Configuration chargée depuis « " + nom + " » : "
@@ -543,6 +695,9 @@
         "Commandes",
         String((config.commandes || []).length)
       );
+      if ((config.tuiles || []).length) {
+        ajouterLigneInfo(liste, "Tuiles", String(config.tuiles.length));
+      }
       return;
     }
 
@@ -682,10 +837,182 @@
     }
   }
 
+  function commandesParametrees(config) {
+    return ((config && config.commandes) || []).filter(function (commande) {
+      return commande && commande.parametre
+        && typeof commande.parametre === "object"
+        && !Array.isArray(commande.parametre);
+    });
+  }
+
+  function nombreParametreCommande(valeur) {
+    if (valeur === undefined || valeur === null) {
+      return null;
+    }
+    const brut = String(valeur).trim().replace(/,/g, ".");
+    if (!brut || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
+      .test(brut)) {
+      return null;
+    }
+    const nombre = Number(brut);
+    if (!isFinite(nombre)) {
+      return null;
+    }
+    return { texte: brut, nombre: nombre };
+  }
+
+  function afficherErreurCommande(zone, message) {
+    if (!zone) {
+      return;
+    }
+    zone.textContent = message || "";
+    zone.hidden = !message;
+  }
+
+  function envoyerValeurCommande(commande, champ, zoneErreur) {
+    const parametre = commande.parametre || {};
+    const code = String(commande.arduino || "").trim();
+    const libelle = texte(parametre.libelle)
+      || texte(parametre.variable)
+      || "valeur";
+    const valeur = nombreParametreCommande(champ ? champ.value : "");
+    if (!valeur) {
+      const saisie = champ ? String(champ.value || "").trim() : "";
+      const message = saisie === ""
+        ? "Saisissez une valeur pour « " + libelle + " »."
+        : "La valeur de « " + libelle + " » doit être un nombre.";
+      afficherErreurCommande(zoneErreur, message);
+      annoncer(message);
+      return;
+    }
+    const minimum = nombreParametreCommande(parametre.min);
+    if (minimum && valeur.nombre < minimum.nombre) {
+      const message = "La valeur de « " + libelle + " » doit être "
+        + "supérieure ou égale à " + minimum.texte + ".";
+      afficherErreurCommande(zoneErreur, message);
+      annoncer(message);
+      return;
+    }
+    const maximum = nombreParametreCommande(parametre.max);
+    if (maximum && valeur.nombre > maximum.nombre) {
+      const message = "La valeur de « " + libelle + " » doit être "
+        + "inférieure ou égale à " + maximum.texte + ".";
+      afficherErreurCommande(zoneErreur, message);
+      annoncer(message);
+      return;
+    }
+    if (!code) {
+      const message = "Aucune commande Arduino n'est associée à « "
+        + (commande.texte_bouton || code || "Commande") + " ».";
+      afficherErreurCommande(zoneErreur, message);
+      annoncer(message);
+      return;
+    }
+    if (!connecte || !portSerie) {
+      const message = "Connectez d'abord un port série ("
+        + BAUD_RATE + " bauds).";
+      afficherErreurCommande(zoneErreur, message);
+      annoncer(message);
+      return;
+    }
+    afficherErreurCommande(zoneErreur, "");
+    const envoi = code + ":" + valeur.texte;
+    afficherReponse("Commande envoyée, en attente de réponse…");
+    envoyer(envoi).then(function () {
+      annoncer("Commande envoyée : « " + envoi + " ».");
+    }).catch(function (erreur) {
+      const message = messageErreurSerie(erreur);
+      erreurSerie = message;
+      afficherErreurCommande(zoneErreur, "Envoi impossible : " + message + ".");
+      afficherReponse("Envoi impossible : " + message + ".", true);
+      annoncer("Envoi impossible : " + message + ".");
+      rafraichirConnexion();
+    });
+  }
+
+  function creerCarteCommandeParametree(commande, indice) {
+    const parametre = commande.parametre || {};
+    const article = creerElement("article", "tuile tuile-commande-parametree");
+    article.dataset.commandeParametree = String(indice);
+
+    const entete = creerElement("div", "tuile-entete");
+    const titres = creerElement("div", "tuile-titres");
+    titres.appendChild(creerElement(
+      "h3",
+      "tuile-titre",
+      commande.texte_bouton || "Commande"
+    ));
+    if (commande.arduino) {
+      titres.appendChild(creerElement("span", "tuile-cle", commande.arduino));
+    }
+    entete.appendChild(titres);
+    article.appendChild(entete);
+
+    const corps = creerElement("div", "tuile-corps");
+    const libelle = creerElement(
+      "label",
+      "commande-parametre-libelle",
+      texte(parametre.libelle) || texte(parametre.variable) || "Valeur"
+    );
+    const idChamp = "commande-parametre-" + indice;
+    libelle.htmlFor = idChamp;
+    corps.appendChild(libelle);
+
+    const saisie = creerElement("div", "commande-parametre-saisie");
+    const champ = creerElement("input", "commande-parametre-champ");
+    champ.type = "text";
+    champ.id = idChamp;
+    champ.inputMode = "decimal";
+    champ.autocomplete = "off";
+    champ.setAttribute("aria-label", libelle.textContent);
+    champ.value = texte(parametre.defaut);
+    saisie.appendChild(champ);
+    if (parametre.unite) {
+      saisie.appendChild(creerElement(
+        "span",
+        "tuile-unite commande-parametre-unite",
+        parametre.unite
+      ));
+    }
+    corps.appendChild(saisie);
+
+    const bouton = creerElement(
+      "button",
+      "bouton-secondaire commande-parametre-envoyer",
+      "Envoyer"
+    );
+    bouton.type = "button";
+    corps.appendChild(bouton);
+
+    const zoneErreur = creerElement("p", "commande-parametre-erreur");
+    zoneErreur.setAttribute("role", "alert");
+    zoneErreur.hidden = true;
+    corps.appendChild(zoneErreur);
+
+    bouton.addEventListener("click", function () {
+      envoyerValeurCommande(commande, champ, zoneErreur);
+    });
+    champ.addEventListener("keydown", function (evenement) {
+      if (evenement.key === "Enter" || evenement.keyCode === 13) {
+        evenement.preventDefault();
+        envoyerValeurCommande(commande, champ, zoneErreur);
+      }
+    });
+    champ.addEventListener("input", function () {
+      afficherErreurCommande(zoneErreur, "");
+    });
+
+    article.appendChild(corps);
+    return article;
+  }
+
   function remplirCommandes(config) {
     const section = $("#section-commandes");
     const liste = $("#liste-commandes");
-    const commandes = (config.commandes || []).slice();
+    const commandesParametreesListe = commandesParametrees(config);
+    const commandes = (config.commandes || []).filter(function (commande) {
+      return commandesParametreesListe.indexOf(commande) === -1;
+    });
     const aUnArret = commandes.some(function (commande) {
       return commande.arduino === "stop";
     });
@@ -694,7 +1021,7 @@
     }
     liste.innerHTML = "";
 
-    if (!commandes.length) {
+    if (!commandes.length && !commandesParametreesListe.length) {
       section.hidden = true;
       return;
     }
@@ -721,6 +1048,653 @@
       element.appendChild(blocTexte);
       liste.appendChild(element);
     });
+  }
+
+  /* --- Tuiles du mode commande ----------------------------------------- */
+
+  function precisionTuile(tuile) {
+    return tuile.precision === null ? vue.precision : tuile.precision;
+  }
+
+  function valeurAffichee(tuile) {
+    if (tuile.cle
+        && Object.prototype.hasOwnProperty.call(vue.valeurs, tuile.cle)) {
+      return vue.valeurs[tuile.cle].texte;
+    }
+    return tuile.valeur;
+  }
+
+  function contenuValeurTuile(tuile) {
+    const valeur = valeurAffichee(tuile);
+    if (valeur === "") {
+      return creerElement("span", "tuile-en-attente", "—");
+    }
+    const nombre = nombreSerie(valeur);
+    if (nombre === null) {
+      return creerElement("span", "tuile-valeur-texte", valeur);
+    }
+    return creerElement(
+      "span",
+      "tuile-nombre",
+      formatNombre(nombre, precisionTuile(tuile))
+    );
+  }
+
+  function etatVoyant(valeur) {
+    const brut = String(valeur || "").trim().toLowerCase();
+    if (!brut) {
+      return { code: "inconnu", libelle: "En attente" };
+    }
+    if (["marche", "on", "actif", "true", "1", "ouvert"].indexOf(brut) !== -1) {
+      return { code: "marche", libelle: "Marche" };
+    }
+    if (["arret", "arrêt", "off", "inactif", "false", "0", "ferme", "fermé"]
+      .indexOf(brut) !== -1) {
+      return { code: "arret", libelle: "Arrêt" };
+    }
+    if (["alerte", "erreur", "defaut", "défaut"].indexOf(brut) !== -1) {
+      return { code: "alerte", libelle: "Alerte" };
+    }
+    return { code: "inconnu", libelle: String(valeur).trim() };
+  }
+
+  function creerCorpsGrapheTuile() {
+    const corps = creerElement("div", "tuile-corps tuile-corps-graphe");
+    const cadre = creerElement("div", "tuile-graphe-cadre");
+    const canvas = creerElement("canvas", "tuile-graphe-canvas");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Graphique de la tuile");
+    const etatVide = creerElement("p", "tuile-graphe-vide",
+      "Aucune donnée reçue");
+    cadre.appendChild(canvas);
+    cadre.appendChild(etatVide);
+    corps.appendChild(cadre);
+
+    const actions = creerElement("div", "tuile-graphe-actions");
+    const bouton = creerElement("button", "tuile-effacer", "Effacer");
+    bouton.type = "button";
+    bouton.dataset.action = "effacer-graphe";
+    bouton.title = "Effacer les points de ce graphique";
+    actions.appendChild(bouton);
+    corps.appendChild(actions);
+    return corps;
+  }
+
+  function creerCorpsTuile(tuile) {
+    if (tuile.type === "graphe") {
+      return creerCorpsGrapheTuile(tuile);
+    }
+    const valeur = valeurAffichee(tuile);
+    const corps = creerElement("div", "tuile-corps");
+    const vide = valeur === "";
+
+    if (tuile.type === "jauge") {
+      const nombre = nombreSerie(valeur);
+      const largeur = nombre === null
+        ? 0
+        : Math.max(0, Math.min(
+          100,
+          ((nombre - tuile.min) / (tuile.max - tuile.min)) * 100
+        ));
+      const ligne = creerElement("p", "tuile-valeur");
+      ligne.appendChild(contenuValeurTuile(tuile));
+      if (tuile.unite && !vide) {
+        ligne.appendChild(creerElement("span", "tuile-unite", tuile.unite));
+      }
+      const barre = creerElement("div", "tuile-jauge");
+      barre.setAttribute("role", "meter");
+      barre.setAttribute("aria-label", tuile.titre);
+      barre.setAttribute("aria-valuemin", String(tuile.min));
+      barre.setAttribute("aria-valuemax", String(tuile.max));
+      if (nombre !== null) {
+        barre.setAttribute("aria-valuenow", String(nombre));
+      }
+      const remplissage = creerElement("div", "tuile-jauge-remplissage");
+      remplissage.style.width = largeur + "%";
+      barre.appendChild(remplissage);
+      const bornes = creerElement("div", "tuile-bornes");
+      bornes.appendChild(creerElement("span", "", String(tuile.min)));
+      bornes.appendChild(creerElement("span", "", String(tuile.max)));
+      corps.appendChild(ligne);
+      corps.appendChild(barre);
+      corps.appendChild(bornes);
+      return corps;
+    }
+
+    if (tuile.type === "voyant") {
+      const etat = etatVoyant(valeur);
+      const ligne = creerElement("div", "tuile-voyant-ligne");
+      const voyant = creerElement("span", "tuile-voyant");
+      voyant.dataset.etat = etat.code;
+      voyant.setAttribute("aria-hidden", "true");
+      ligne.appendChild(voyant);
+      ligne.appendChild(creerElement(
+        "span",
+        "tuile-voyant-libelle",
+        etat.libelle
+      ));
+      corps.appendChild(ligne);
+      return corps;
+    }
+
+    if (tuile.type === "texte") {
+      const paragraphe = creerElement(
+        "p",
+        "tuile-texte",
+        vide ? "En attente" : valeur
+      );
+      if (vide) {
+        paragraphe.classList.add("tuile-en-attente");
+      }
+      corps.appendChild(paragraphe);
+      return corps;
+    }
+
+    const ligne = creerElement("p", "tuile-valeur");
+    ligne.appendChild(contenuValeurTuile(tuile));
+    if (tuile.unite && !vide) {
+      ligne.appendChild(creerElement("span", "tuile-unite", tuile.unite));
+    }
+    corps.appendChild(ligne);
+    return corps;
+  }
+
+  function creerTuile(tuile) {
+    const article = creerElement("article", "tuile");
+    article.dataset.tuileId = tuile.id;
+    article.dataset.tuileType = tuile.type;
+
+    const entete = creerElement("div", "tuile-entete");
+    const titres = creerElement("div", "tuile-titres");
+    titres.appendChild(creerElement("h3", "tuile-titre", tuile.titre));
+    if (tuile.cle) {
+      titres.appendChild(creerElement("span", "tuile-cle", tuile.cle));
+    }
+    entete.appendChild(titres);
+
+    const bouton = creerElement("button", "tuile-supprimer", "×");
+    bouton.type = "button";
+    bouton.dataset.action = "supprimer-tuile";
+    bouton.title = "Supprimer cette tuile";
+    bouton.setAttribute("aria-label", "Supprimer la tuile " + tuile.titre);
+    entete.appendChild(bouton);
+
+    article.appendChild(entete);
+    article.appendChild(creerCorpsTuile(tuile));
+    return article;
+  }
+
+  /* --- Graphes des tuiles ---------------------------------------------- */
+
+  function detruireGraphiqueTuile(id) {
+    const graphique = vue.graphiquesTuiles[id];
+    if (graphique) {
+      try {
+        graphique.destroy();
+      } catch (erreur) {
+        /* Graphique déjà détruit. */
+      }
+      delete vue.graphiquesTuiles[id];
+    }
+  }
+
+  function detruireGraphiquesTuiles() {
+    Object.keys(vue.graphiquesTuiles).forEach(function (id) {
+      detruireGraphiqueTuile(id);
+    });
+    vue.graphiquesTuiles = {};
+  }
+
+  function pointsMaxGrapheCle(cle) {
+    let maximum = 0;
+    vue.tuiles.forEach(function (tuile) {
+      if (tuile.cle === cle && tuile.type === "graphe") {
+        maximum = Math.max(maximum, tuile.points_max || 300);
+      }
+    });
+    return maximum;
+  }
+
+  function pointsGrapheTuile(tuile) {
+    const historique = tuile.cle ? vue.historiques[tuile.cle] : null;
+    if (!historique || !Array.isArray(historique.points)) {
+      return [];
+    }
+    const points = historique.points;
+    const maximum = tuile.points_max || 300;
+    return points.length > maximum
+      ? points.slice(points.length - maximum)
+      : points.slice();
+  }
+
+  function tuilesGraphe() {
+    if (!vue.config || vue.config.mode !== "commande") {
+      return [];
+    }
+    return vue.tuiles.filter(function (tuile) {
+      return tuile.type === "graphe";
+    });
+  }
+
+  /* Fenêtre commune à toutes les tuiles d'une même clé : le plus grand
+     points_max parmi les graphes encore présents. */
+  function pointsGrapheCle(cle) {
+    if (!cle) {
+      return [];
+    }
+    const historique = vue.historiques[cle];
+    const maximum = pointsMaxGrapheCle(cle);
+    if (!historique || !Array.isArray(historique.points) || maximum <= 0) {
+      return [];
+    }
+    const points = historique.points;
+    return points.length > maximum
+      ? points.slice(points.length - maximum)
+      : points.slice();
+  }
+
+  /* Une seule série par clé, dans l'ordre des tuiles ; la première tuile
+     de la clé fournit le titre et l'unité. */
+  function graphesExportables() {
+    const parCle = Object.create(null);
+    const entrees = [];
+    tuilesGraphe().forEach(function (tuile) {
+      if (!tuile.cle || parCle[tuile.cle]) {
+        return;
+      }
+      const entree = { cle: tuile.cle, tuile: tuile, points: [] };
+      parCle[tuile.cle] = entree;
+      entrees.push(entree);
+    });
+    return entrees.map(function (entree) {
+      entree.points = pointsGrapheCle(entree.cle);
+      return entree;
+    }).filter(function (entree) {
+      return entree.points.length > 0;
+    });
+  }
+
+  function construireGraphiqueTuile(tuile, canvas) {
+    const texteGraphique = jeton("--graphique-texte") || "blue";
+    const grille = jeton("--graphique-grille") || "#e6e9ee";
+    const texteLegende = jeton("--graphique-legende") || "#1f2328";
+    const couleur = couleurSerie(0);
+    const libelleY = libelleGrandeur(tuile.grandeur, tuile.unite);
+    const libelleJeu = libelleY === "—" ? tuile.titre : libelleY;
+
+    return new Chart(canvas.getContext("2d"), {
+      type: "scatter",
+      data: {
+        datasets: [{
+          label: libelleJeu,
+          data: [],
+          showLine: false,
+          borderColor: couleur,
+          backgroundColor: couleurFond(couleur),
+          pointBackgroundColor: couleurFond(couleur),
+          pointBorderColor: couleur,
+          pointBorderWidth: 1,
+          pointRadius: 2.5,
+          pointHoverRadius: 4,
+          pointHitRadius: 8,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: {
+          mode: "nearest",
+          axis: "x",
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            display: false,
+            labels: {
+              color: texteLegende,
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 10
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: function (items) {
+                if (!items.length) {
+                  return "";
+                }
+                return "t = " + formatNombre(items[0].parsed.x, 3) + " s";
+              },
+              label: function (contexte) {
+                return contexte.dataset.label + " : "
+                  + formatNombre(
+                    contexte.parsed.y,
+                    precisionTuile(tuile)
+                  );
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: "linear",
+            title: {
+              display: true,
+              text: "t (s)",
+              color: texteGraphique
+            },
+            grid: { color: grille },
+            ticks: {
+              color: texteGraphique,
+              maxTicksLimit: 6
+            }
+          },
+          y: {
+            type: "linear",
+            title: {
+              display: true,
+              text: libelleY,
+              color: texteGraphique
+            },
+            grid: { color: grille },
+            ticks: {
+              color: texteGraphique,
+              maxTicksLimit: 6
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function majGrapheTuile(tuile) {
+    const points = pointsGrapheTuile(tuile);
+    const carte = carteTuile(tuile.id);
+    if (carte) {
+      const message = carte.querySelector(".tuile-graphe-vide");
+      if (message) {
+        message.hidden = points.length > 0;
+      }
+    }
+    const graphique = vue.graphiquesTuiles[tuile.id];
+    if (!graphique) {
+      return;
+    }
+    const jeu = (graphique.data.datasets || [])[0];
+    if (jeu) {
+      jeu.data = points.map(function (point) {
+        return { x: point.x, y: point.y };
+      });
+    }
+    graphique.update("none");
+  }
+
+  function initialiserGrapheTuile(tuile, article) {
+    if (!article || tuile.type !== "graphe") {
+      return;
+    }
+    detruireGraphiqueTuile(tuile.id);
+    const canvas = article.querySelector(".tuile-graphe-canvas");
+    if (!canvas) {
+      return;
+    }
+    if (typeof Chart === "undefined") {
+      const message = article.querySelector(".tuile-graphe-vide");
+      if (message) {
+        message.textContent = "Chart.js indisponible (vendor/).";
+        message.hidden = false;
+      }
+      return;
+    }
+    const graphique = construireGraphiqueTuile(tuile, canvas);
+    if (graphique) {
+      vue.graphiquesTuiles[tuile.id] = graphique;
+    }
+    majGrapheTuile(tuile);
+  }
+
+  function remplirTuiles() {
+    const grille = $("#tuiles-grille");
+    const message = $("#tuiles-vide");
+    if (!grille) {
+      return;
+    }
+    detruireGraphiquesTuiles();
+    grille.innerHTML = "";
+    const tuiles = vue.config && vue.config.mode === "commande"
+      ? vue.tuiles
+      : [];
+    const commandes = vue.config && vue.config.mode === "commande"
+      ? commandesParametrees(vue.config)
+      : [];
+    commandes.forEach(function (commande, indice) {
+      grille.appendChild(creerCarteCommandeParametree(commande, indice));
+    });
+    tuiles.forEach(function (tuile) {
+      const article = creerTuile(tuile);
+      grille.appendChild(article);
+      initialiserGrapheTuile(tuile, article);
+    });
+    if (message) {
+      message.hidden = tuiles.length + commandes.length > 0;
+    }
+    vue.tuilesVersionRendu = vue.tuilesVersion;
+  }
+
+  function serialiserTuile(tuile) {
+    const sortie = {
+      id: tuile.id,
+      type: tuile.type,
+      titre: tuile.titre
+    };
+    if (tuile.cle) {
+      sortie.cle = tuile.cle;
+    }
+    if (tuile.grandeur) {
+      sortie.grandeur = tuile.grandeur;
+    }
+    if (tuile.unite) {
+      sortie.unite = tuile.unite;
+    }
+    if (tuile.arduino_pin) {
+      sortie.arduino_pin = tuile.arduino_pin;
+    }
+    if (tuile.type_mesure) {
+      sortie.type_mesure = tuile.type_mesure;
+    }
+    if (tuile.valeur !== "") {
+      sortie.valeur = tuile.valeur;
+    }
+    if (tuile.type === "jauge") {
+      sortie.min = tuile.min;
+      sortie.max = tuile.max;
+    }
+    if (tuile.type === "graphe") {
+      sortie.points_max = tuile.points_max;
+    }
+    if (tuile.precision !== null) {
+      sortie.precision = tuile.precision;
+    }
+    return sortie;
+  }
+
+  function synchroniserTuilesConfig() {
+    if (vue.configOrigine && typeof vue.configOrigine === "object"
+        && !Array.isArray(vue.configOrigine)) {
+      vue.configOrigine.tuiles = vue.tuiles.map(serialiserTuile);
+    }
+  }
+
+  function carteTuile(id) {
+    return document.querySelector('[data-tuile-id="' + id + '"]');
+  }
+
+  function majMessageTuiles() {
+    const message = $("#tuiles-vide");
+    if (message) {
+      const commandes = vue.config && vue.config.mode === "commande"
+        ? commandesParametrees(vue.config)
+        : [];
+      message.hidden = vue.tuiles.length > 0 || commandes.length > 0;
+    }
+  }
+
+  function supprimerTuile(id) {
+    const indice = vue.tuiles.findIndex(function (tuile) {
+      return tuile.id === id;
+    });
+    if (indice === -1) {
+      return;
+    }
+    const tuile = vue.tuiles[indice];
+    const carte = carteTuile(id);
+    const voisine = carte
+      ? (carte.nextElementSibling || carte.previousElementSibling)
+      : null;
+
+    vue.tuiles.splice(indice, 1);
+    vue.tuilesVersion += 1;
+    synchroniserTuilesConfig();
+    detruireGraphiqueTuile(tuile.id);
+
+    if (carte) {
+      carte.remove();
+    }
+    majMessageTuiles();
+    vue.tuilesVersionRendu = vue.tuilesVersion;
+
+    /* Conserve un point de repère au clavier après la disparition du
+       bouton qui avait le focus. */
+    const boutonVoisin = voisine
+      ? voisine.querySelector(".tuile-supprimer")
+      : null;
+    if (boutonVoisin) {
+      boutonVoisin.focus();
+    } else {
+      const onglet = $("#onglet-tuiles");
+      if (onglet) {
+        onglet.focus();
+      }
+    }
+
+    remplirDonnees(vue.config, vue.mesures);
+    rafraichirActionsGraphes();
+    annoncer("Tuile « " + tuile.titre + " » supprimée.");
+  }
+
+  /* --- Valeurs reçues par tuile ---------------------------------------- */
+
+  function rafraichirTuile(tuile) {
+    const carte = carteTuile(tuile.id);
+    if (!carte) {
+      return;
+    }
+    if (tuile.type === "graphe") {
+      majGrapheTuile(tuile);
+      return;
+    }
+    const ancien = carte.querySelector(".tuile-corps");
+    if (ancien) {
+      carte.replaceChild(creerCorpsTuile(tuile), ancien);
+    }
+  }
+
+  /* Enregistre une valeur reçue pour une clé : met à jour toutes les tuiles
+     qui partagent la clé et alimente l'historique des graphes. */
+  function enregistrerValeurCle(cle, valeur) {
+    const brut = valeur === undefined || valeur === null
+      ? ""
+      : String(valeur).trim();
+    const nombre = nombreSerie(brut);
+    vue.valeurs[cle] = { texte: brut, nombre: nombre };
+    const maximum = pointsMaxGrapheCle(cle);
+    if (nombre !== null && maximum > 0) {
+      let historique = vue.historiques[cle];
+      if (!historique) {
+        historique = { debut: null, points: [] };
+        vue.historiques[cle] = historique;
+      }
+      const maintenant = Date.now();
+      if (historique.debut === null) {
+        historique.debut = maintenant;
+      }
+      historique.points.push({
+        x: Math.round(maintenant - historique.debut) / 1000,
+        y: nombre
+      });
+      if (historique.points.length > maximum) {
+        historique.points.splice(
+          0,
+          historique.points.length - maximum
+        );
+      }
+    }
+
+    vue.tuiles.forEach(function (tuile) {
+      if (tuile.cle === cle) {
+        rafraichirTuile(tuile);
+      }
+    });
+    rafraichirActionsGraphes();
+  }
+
+  function cleConnue(cle) {
+    return vue.tuiles.some(function (tuile) {
+      return tuile.cle === cle;
+    });
+  }
+
+  function viderHistoriqueCle(cle) {
+    if (!cle) {
+      return false;
+    }
+    delete vue.historiques[cle];
+    vue.tuiles.forEach(function (tuile) {
+      if (tuile.cle === cle && tuile.type === "graphe") {
+        majGrapheTuile(tuile);
+      }
+    });
+    rafraichirActionsGraphes();
+    return true;
+  }
+
+  function viderTousHistoriquesGraphes() {
+    if (!graphesExportables().length) {
+      return false;
+    }
+    vue.historiques = {};
+    vue.tuiles.forEach(function (tuile) {
+      if (tuile.type === "graphe") {
+        majGrapheTuile(tuile);
+      }
+    });
+    rafraichirActionsGraphes();
+    return true;
+  }
+
+  /* Point d'entrée public : met à jour une tuile par son id sans
+     reconstruire la grille. Les valeurs reçues ne réécrivent jamais la
+     configuration d'origine. */
+  function mettreAJourTuile(id, valeur) {
+    const tuile = vue.tuiles.filter(function (element) {
+      return element.id === id;
+    })[0];
+    if (!tuile) {
+      return false;
+    }
+    if (tuile.cle) {
+      enregistrerValeurCle(tuile.cle, valeur);
+      return true;
+    }
+    tuile.valeur = valeur === undefined || valeur === null
+      ? ""
+      : String(valeur).trim();
+    rafraichirTuile(tuile);
+    return true;
   }
 
   /* --- Graphique, tableau et données ----------------------------------- */
@@ -989,15 +1963,19 @@
     const commande = vue.config.mode === "commande";
     const ongletGraphique = $("#onglet-graphique");
     const ongletTableau = $("#onglet-tableau");
+    const ongletTuiles = $("#onglet-tuiles");
 
     [ongletGraphique, ongletTableau].forEach(function (onglet) {
       if (onglet) {
         onglet.hidden = commande;
       }
     });
+    if (ongletTuiles) {
+      ongletTuiles.hidden = !commande;
+    }
 
     if (commande) {
-      activerOnglet($("#onglet-donnees"), false);
+      activerOnglet(ongletTuiles || $("#onglet-donnees"), false);
       return;
     }
 
@@ -1005,6 +1983,49 @@
     if (!actif || actif.hidden) {
       activerOnglet(ongletGraphique, false);
     }
+  }
+
+  function initialiserTuiles() {
+    const grille = $("#tuiles-grille");
+    if (grille) {
+      grille.addEventListener("click", function (evenement) {
+        const bouton = evenement.target.closest
+          ? evenement.target.closest("[data-action]")
+          : null;
+        if (!bouton) {
+          return;
+        }
+        const carte = bouton.closest("[data-tuile-id]");
+        if (!carte) {
+          return;
+        }
+        const action = bouton.dataset.action;
+        if (action === "supprimer-tuile") {
+          supprimerTuile(carte.dataset.tuileId);
+          return;
+        }
+        if (action === "effacer-graphe") {
+          const tuile = vue.tuiles.filter(function (element) {
+            return element.id === carte.dataset.tuileId;
+          })[0];
+          if (tuile && viderHistoriqueCle(tuile.cle)) {
+            annoncer("Graphique « " + tuile.titre + " » effacé.");
+          }
+        }
+      });
+    }
+  }
+
+  function initialiserActionsGraphes() {
+    const bouton = $("#btn-effacer-graphes");
+    if (!bouton) {
+      return;
+    }
+    bouton.addEventListener("click", function () {
+      if (viderTousHistoriquesGraphes()) {
+        annoncer("Tous les graphes ont été effacés.");
+      }
+    });
   }
 
   function initialiserOnglets() {
@@ -1177,6 +2198,140 @@
     return lignes.join("\n") + "\n";
   }
 
+  function identifiantPython(base, secours) {
+    let valeur = texte(base, secours || "serie");
+    if (typeof valeur.normalize === "function") {
+      valeur = valeur.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    valeur = valeur
+      .replace(/[^A-Za-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (!valeur) {
+      valeur = texte(secours, "serie");
+    }
+    if (/^[0-9]/.test(valeur)) {
+      valeur = "v_" + valeur;
+    }
+    return valeur;
+  }
+
+  function nomColonneUnique(candidat, secours, utilises) {
+    if (!utilises[candidat]) {
+      utilises[candidat] = true;
+      return candidat;
+    }
+    const base = candidat + "_" + (texte(secours, "serie"));
+    let nom = base;
+    let suffixe = 2;
+    while (utilises[nom]) {
+      nom = base + "_" + suffixe;
+      suffixe += 1;
+    }
+    utilises[nom] = true;
+    return nom;
+  }
+
+  function nomsColonnesGraphes(graphes, python, majuscules) {
+    const plusieurs = graphes.length > 1;
+    const utilises = Object.create(null);
+    const temps = graphes.map(function (graphe, indice) {
+      let nom = plusieurs ? "t" + (indice + 1) : "t";
+      if (majuscules) {
+        nom = nom.toUpperCase();
+      }
+      utilises[nom] = true;
+      return nom;
+    });
+    const bases = graphes.map(function (graphe) {
+      const grandeur = texte(graphe.tuile.grandeur)
+        || texte(graphe.tuile.titre)
+        || graphe.cle
+        || "serie";
+      let base = python
+        ? identifiantPython(grandeur, identifiantPython(graphe.cle, "serie"))
+        : grandeur;
+      if (majuscules && python) {
+        base = base.toUpperCase();
+      }
+      return base;
+    });
+    const occurrences = Object.create(null);
+    bases.forEach(function (base) {
+      occurrences[base] = (occurrences[base] || 0) + 1;
+    });
+    const rangs = Object.create(null);
+    const valeurs = bases.map(function (base, indice) {
+      let candidat = base;
+      if (occurrences[base] > 1) {
+        rangs[base] = (rangs[base] || 0) + 1;
+        candidat = base + rangs[base];
+      }
+      const secoursBrut = texte(graphes[indice].cle, "serie");
+      const secours = python
+        ? identifiantPython(secoursBrut, "serie")
+        : secoursBrut;
+      return nomColonneUnique(candidat, secours, utilises);
+    });
+    return { temps: temps, valeurs: valeurs };
+  }
+
+  function construireTextePythonGraphes(config, graphes) {
+    const noms = nomsColonnesGraphes(
+      graphes,
+      true,
+      Boolean(config.tableau_masjuscule)
+    );
+    const nbCar = Math.max(20, parseInt(config.car_par_ligne, 10) || 70);
+    const blocs = [];
+    graphes.forEach(function (graphe, indice) {
+      blocs.push(tableauPython(
+        noms.temps[indice],
+        graphe.points.map(function (point) {
+          return point.x;
+        }),
+        nbCar
+      ));
+      blocs.push(tableauPython(
+        noms.valeurs[indice],
+        graphe.points.map(function (point) {
+          return point.y;
+        }),
+        nbCar
+      ));
+    });
+    return blocs.join("\n");
+  }
+
+  function construireTexteTableurGraphes(graphes) {
+    const noms = nomsColonnesGraphes(graphes, false, false);
+    const entetes = [];
+    const unites = [];
+    let maximum = 0;
+    graphes.forEach(function (graphe, indice) {
+      entetes.push(noms.temps[indice], noms.valeurs[indice]);
+      unites.push("s", texte(graphe.tuile.unite));
+      maximum = Math.max(maximum, graphe.points.length);
+    });
+    const lignes = [
+      "Mesures Arduino",
+      entetes.join("\t"),
+      unites.join("\t")
+    ];
+    for (let indice = 0; indice < maximum; indice += 1) {
+      const cellules = [];
+      graphes.forEach(function (graphe) {
+        const point = graphe.points[indice];
+        cellules.push(point ? valeurTableur(point.x) : "");
+        cellules.push(point ? valeurTableur(point.y) : "");
+      });
+      while (cellules.length && cellules[cellules.length - 1] === "") {
+        cellules.pop();
+      }
+      lignes.push(cellules.join("\t"));
+    }
+    return lignes.join("\n") + "\n";
+  }
+
   async function copierTexte(texteCopie) {
     try {
       if (navigator.clipboard
@@ -1224,8 +2379,20 @@
 
     const config = vue.config;
     const mesures = vue.mesures || {};
+    const commande = Boolean(config) && config.mode === "commande";
     const points = (mesures.abscisse || []).length;
-    const visible = Boolean(config) && config.mode !== "commande";
+    const graphes = commande ? graphesExportables() : [];
+    const visible = Boolean(config)
+      && (!commande || tuilesGraphe().length > 0);
+    const pret = commande ? graphes.length > 0 : points > 0;
+    const titres = {
+      "btn-copier-python": commande
+        ? "Copier les données des graphes sous forme de listes Python"
+        : "Copier les mesures sous forme de listes Python",
+      "btn-copier-tableur": commande
+        ? "Copier les données des graphes au format tableur (Regressi)"
+        : "Copier les mesures au format tableur (Regressi)"
+    };
 
     groupe.hidden = !visible;
     if (separateur) {
@@ -1234,9 +2401,45 @@
     Array.prototype.forEach.call(
       groupe.querySelectorAll("button"),
       function (bouton) {
-        bouton.disabled = !visible || points === 0;
+        bouton.disabled = !visible || !pret;
+        if (bouton.id && titres[bouton.id]) {
+          bouton.title = titres[bouton.id];
+        }
       }
     );
+  }
+
+  function rafraichirEffacementGraphes() {
+    const groupe = $("#actions-graphes");
+    const bouton = $("#btn-effacer-graphes");
+    if (!groupe || !bouton) {
+      return;
+    }
+    const commande = Boolean(vue.config) && vue.config.mode === "commande";
+    const visible = commande && tuilesGraphe().length > 0;
+    groupe.hidden = !visible;
+    bouton.disabled = !visible || graphesExportables().length === 0;
+  }
+
+  function rafraichirActionsGraphes() {
+    rafraichirCopieMesures();
+    rafraichirEffacementGraphes();
+  }
+
+  function rafraichirSuppressionPoint() {
+    const groupe = $("#actions-suppression");
+    const bouton = $("#btn-supprimer-point");
+    if (!groupe || !bouton) {
+      return;
+    }
+
+    const config = vue.config;
+    const mesures = vue.mesures || {};
+    const points = (mesures.abscisse || []).length;
+    const visible = Boolean(config) && config.mode === "point";
+
+    groupe.hidden = !visible;
+    bouton.disabled = !visible || points === 0;
   }
 
   function initialiserCopieMesures() {
@@ -1249,21 +2452,43 @@
         return;
       }
       bouton.addEventListener("click", async function () {
-        if (!vue.config || !vue.mesures) {
-          return;
-        }
-        if (!(vue.mesures.abscisse || []).length) {
-          annoncer("Aucune mesure à copier.");
+        const config = vue.config;
+        if (!config) {
           return;
         }
 
-        const contenu = definition[1] === "tableur"
-          ? construireTexteTableur(vue.config, vue.mesures)
-          : construireTextePython(vue.config, vue.mesures);
+        const commande = config.mode === "commande";
+        let contenu = "";
+        let message = "";
+        if (commande) {
+          const graphes = graphesExportables();
+          if (!graphes.length) {
+            annoncer("Aucune donnée de graphe à copier.");
+            return;
+          }
+          contenu = definition[1] === "tableur"
+            ? construireTexteTableurGraphes(graphes)
+            : construireTextePythonGraphes(config, graphes);
+          message = "Données des graphes copiées au format "
+            + definition[2] + ".";
+        } else {
+          if (!vue.mesures) {
+            return;
+          }
+          if (!(vue.mesures.abscisse || []).length) {
+            annoncer("Aucune mesure à copier.");
+            return;
+          }
+          contenu = definition[1] === "tableur"
+            ? construireTexteTableur(config, vue.mesures)
+            : construireTextePython(config, vue.mesures);
+          message = "Mesures copiées au format " + definition[2] + ".";
+        }
+
         const reussi = await copierTexte(contenu);
         if (reussi) {
           signalerCopieMesures(bouton, "Copié !");
-          annoncer("Mesures copiées au format " + definition[2] + ".");
+          annoncer(message);
         } else {
           signalerCopieMesures(bouton, "Copie impossible");
           annoncer("Copie impossible : le navigateur a refusé l'accès "
@@ -1332,6 +2557,13 @@
       recolorerGraphique(vue.graphique);
       vue.graphique.update("none");
     }
+    Object.keys(vue.graphiquesTuiles).forEach(function (id) {
+      const graphique = vue.graphiquesTuiles[id];
+      if (graphique) {
+        recolorerGraphique(graphique);
+        graphique.update("none");
+      }
+    });
   }
 
   function initialiserThemes() {
@@ -1469,8 +2701,24 @@
     );
   }
 
+  function reinitialiserValeursTuiles() {
+    vue.valeurs = {};
+    vue.historiques = {};
+  }
+
+  function rafraichirTuilesTempsReel() {
+    if (!vue.config || vue.config.mode !== "commande") {
+      return;
+    }
+    vue.tuiles.forEach(function (tuile) {
+      rafraichirTuile(tuile);
+    });
+  }
+
   function reinitialiserSuiviSerie() {
     acquisition = null;
+    commandePeriodique = null;
+    reinitialiserValeursTuiles();
     annulerAttentePoint();
     tamponSerie = "";
     derniereMajComplete = 0;
@@ -1532,6 +2780,7 @@
     mettreAJourBarreEtat();
     mettreAJourMessageGraphique();
     rafraichirCopieMesures();
+    rafraichirSuppressionPoint();
   }
 
   function signalerNouvelleMesure() {
@@ -1582,6 +2831,26 @@
     signalerNouvelleMesure();
   }
 
+  function supprimerDernierPoint() {
+    if (!vue.config || vue.config.mode !== "point" || !vue.mesures) {
+      return;
+    }
+    const abscisse = vue.mesures.abscisse;
+    if (!Array.isArray(abscisse) || abscisse.length === 0) {
+      annoncer("Aucun point à supprimer.");
+      return;
+    }
+    abscisse.pop();
+    (vue.mesures.valeurs || []).forEach(function (valeurs) {
+      if (Array.isArray(valeurs)) {
+        valeurs.pop();
+      }
+    });
+    majGraphique();
+    majTableauEtDonnees();
+    annoncer("Dernier point supprimé.");
+  }
+
   function demarrerAcquisition(commande) {
     vue.mesures = {
       abscisse: [],
@@ -1624,25 +2893,56 @@
 
   /* --- Lecture des lignes série ---------------------------------------- */
 
+  function traiterLigneCommande(ligne) {
+    if (ligne === "end") {
+      const active = commandePeriodique !== null;
+      commandePeriodique = null;
+      majBoutonsCommandes();
+      afficherReponse(ligne);
+      annoncer(active
+        ? "Acquisition périodique terminée."
+        : "Réponse Arduino : end");
+      return;
+    }
+
+    if (ligne === "parametre recu" || ligne === "parametre invalide") {
+      const invalide = ligne === "parametre invalide";
+      afficherReponse(ligne, invalide);
+      annoncer(invalide ? "Paramètre invalide." : "Paramètre reçu.");
+      return;
+    }
+
+    const correspondance = MOTIF_CLE.exec(ligne);
+    if (correspondance) {
+      const cle = correspondance[1];
+      const valeur = correspondance[2].trim();
+      if (cleConnue(cle)) {
+        enregistrerValeurCle(cle, valeur);
+        afficherReponse(ligne);
+        annoncer("Valeur reçue : " + cle + " = " + (valeur || "—"));
+        return;
+      }
+    }
+
+    afficherReponse(ligne);
+    annoncer("Réponse Arduino : " + ligne);
+  }
+
   function traiterLigne(ligne) {
     const config = vue.config;
     if (!config) {
       return;
     }
 
+    if (config.mode === "commande") {
+      traiterLigneCommande(ligne);
+      return;
+    }
+
     if (ligne === "end") {
       if (acquisition) {
         terminerAcquisition();
-        return;
       }
-      if (config.mode !== "commande") {
-        return;
-      }
-    }
-
-    if (config.mode === "commande") {
-      afficherReponse(ligne);
-      annoncer("Réponse Arduino : " + ligne);
       return;
     }
 
@@ -1748,6 +3048,9 @@
       arretLecture = true;
       connecte = false;
       acquisition = null;
+      commandePeriodique = null;
+      reinitialiserValeursTuiles();
+      rafraichirTuilesTempsReel();
       annulerAttentePoint();
       const portPerdu = portSerie;
       portSerie = null;
@@ -1795,6 +3098,7 @@
       arretLecture = false;
       tamponSerie = "";
       reinitialiserSuiviSerie();
+      rafraichirTuilesTempsReel();
       boucleSerie = boucleLecture(port).catch(function () {
         /* Les erreurs de lecture sont déjà signalées à l'utilisateur. */
       });
@@ -1832,6 +3136,9 @@
     connexionEnCours = true;
     arretLecture = true;
     acquisition = null;
+    commandePeriodique = null;
+    reinitialiserValeursTuiles();
+    rafraichirTuilesTempsReel();
     annulerAttentePoint();
     rafraichirConnexion();
 
@@ -1892,6 +3199,73 @@
     return envoi;
   }
 
+  function majBoutonsCommandes() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#actions-commandes .bouton-commande"),
+      function (bouton) {
+        const indice = parseInt(
+          bouton.getAttribute("data-commande-index"),
+          10
+        );
+        const commande = vue.config && vue.config.commandes
+          ? vue.config.commandes[indice]
+          : null;
+        if (!commande || commande.mode !== "periodique") {
+          return;
+        }
+        const active = commandePeriodique === commande;
+        bouton.textContent = active
+          ? "Arrêter"
+          : (commande.texte_bouton || "Commande");
+        bouton.setAttribute("aria-pressed", active ? "true" : "false");
+        bouton.classList.toggle("est-active", active);
+        bouton.title = active
+          ? "Arrêter la commande périodique (« " + commande.arduino + " »)."
+          : "Code Arduino : " + commande.arduino + " · périodique";
+      }
+    );
+  }
+
+  function demarrerCommandePeriodique(commande) {
+    const code = String(commande.arduino || "").trim();
+    const precedente = commandePeriodique;
+    commandePeriodique = commande;
+    majBoutonsCommandes();
+    afficherReponse("Commande envoyée, en attente de réponse…");
+    const envoi = precedente
+      ? envoyer("stop").then(function () {
+        return envoyer(code);
+      })
+      : envoyer(code);
+    envoi.then(function () {
+      if (commandePeriodique === commande) {
+        annoncer("Commande périodique active : « " + code + " ».");
+      }
+    }).catch(function (erreur) {
+      if (commandePeriodique === commande) {
+        commandePeriodique = null;
+        majBoutonsCommandes();
+      }
+      erreurSerie = messageErreurSerie(erreur);
+      annoncer("Envoi impossible : " + erreurSerie + ".");
+      rafraichirConnexion();
+    });
+  }
+
+  function arreterCommandePeriodique() {
+    commandePeriodique = null;
+    majBoutonsCommandes();
+    afficherReponse("Arrêt demandé…");
+    annoncer("Envoi de l'arrêt…");
+    envoyer("stop").then(function () {
+      annoncer("Commande d'arrêt envoyée : « stop ».");
+    }).catch(function (erreur) {
+      erreurSerie = messageErreurSerie(erreur);
+      annoncer("Envoi impossible : " + erreurSerie + ".");
+      rafraichirConnexion();
+    });
+  }
+
   function executerCommande(commande) {
     const code = String(commande.arduino || "").trim();
     const nom = commande.texte_bouton || code || "Commande";
@@ -1905,6 +3279,15 @@
       return;
     }
     if (!vue.config) {
+      return;
+    }
+
+    if (vue.config.mode === "commande" && commande.mode === "periodique") {
+      if (commandePeriodique === commande) {
+        arreterCommandePeriodique();
+      } else {
+        demarrerCommandePeriodique(commande);
+      }
       return;
     }
 
@@ -1960,16 +3343,26 @@
 
   function construireActions(config) {
     const conteneur = $("#actions-commandes");
-    const commandes = (config.commandes || []).slice();
-    const aUnArret = commandes.some(function (commande) {
-      return commande.arduino === "stop";
+    const entrees = (config.commandes || []).map(function (commande, indice) {
+      return { commande: commande, indice: indice };
+    }).filter(function (entree) {
+      const parametre = entree.commande && entree.commande.parametre;
+      return !(parametre && typeof parametre === "object"
+        && !Array.isArray(parametre));
+    });
+    const aUnArret = entrees.some(function (entree) {
+      return entree.commande.arduino === "stop";
     });
     if (config.mode === "temporel" && config.stop_possible && !aUnArret) {
-      commandes.push({ texte_bouton: "Arrêter", arduino: "stop" });
+      entrees.push({
+        commande: { texte_bouton: "Arrêter", arduino: "stop" },
+        indice: (config.commandes || []).length
+      });
     }
     conteneur.innerHTML = "";
 
-    commandes.forEach(function (commande) {
+    entrees.forEach(function (entree) {
+      const commande = entree.commande;
       const bouton = creerElement(
         "button",
         "bouton-action bouton-commande",
@@ -1977,8 +3370,13 @@
       );
       bouton.type = "button";
       bouton.setAttribute("data-commande", commande.arduino || "");
+      bouton.setAttribute("data-commande-index", String(entree.indice));
       if (commande.arduino === "stop") {
         bouton.classList.add("est-arret");
+      }
+      if (config.mode === "commande" && commande.mode === "periodique") {
+        bouton.classList.add("est-periodique");
+        bouton.setAttribute("aria-pressed", "false");
       }
       if (commande.arduino) {
         bouton.title = "Code Arduino : " + commande.arduino;
@@ -1991,10 +3389,11 @@
       conteneur.appendChild(bouton);
     });
 
-    conteneur.hidden = commandes.length === 0;
+    majBoutonsCommandes();
+    conteneur.hidden = entrees.length === 0;
     const separateur = $(".separateur");
     if (separateur) {
-      separateur.hidden = commandes.length === 0;
+      separateur.hidden = entrees.length === 0;
     }
   }
 
@@ -2059,6 +3458,7 @@
         boutonCommande.disabled = !connecte || connexionEnCours || bloque;
       }
     );
+    majBoutonsCommandes();
 
     const blocAbscisse = $("#bloc-abscisse");
     if (blocAbscisse) {
@@ -2099,6 +3499,11 @@
         });
       }
     });
+
+    const boutonSupprimer = $("#btn-supprimer-point");
+    if (boutonSupprimer) {
+      boutonSupprimer.addEventListener("click", supprimerDernierPoint);
+    }
   }
 
   function initialiserEvenementsSerie() {
@@ -2223,8 +3628,13 @@
 
     construireActions(config);
     rafraichirCopieMesures();
+    rafraichirEffacementGraphes();
+    rafraichirSuppressionPoint();
     rafraichirConnexion();
     mettreAJourBarreEtat();
+    if (vue.tuilesVersionRendu !== vue.tuilesVersion) {
+      remplirTuiles();
+    }
     ajusterOngletsSelonMode();
     mettreAJourMessageGraphique();
 
@@ -2234,6 +3644,19 @@
           vue.graphique.resize();
         }
       });
+    }
+  }
+
+  function initialiserLienGenerateur() {
+    const lien = document.getElementById("lien-generateur");
+    if (!lien) {
+      return;
+    }
+    /* Le lien est relatif au dossier de l'interface. Il n'a pas de sens
+       dans la page autonome du notebook ni dans une iframe. */
+    if (window.INTERFACE_CONFIG !== undefined
+        || window.self !== window.top) {
+      lien.hidden = true;
     }
   }
 
@@ -2286,6 +3709,8 @@
     }
 
     initialiserOnglets();
+    initialiserTuiles();
+    initialiserActionsGraphes();
     initialiserActions();
     initialiserEvenementsSerie();
     initialiserThemes();
@@ -2293,6 +3718,7 @@
     initialiserCopieMesures();
     initialiserRedimensionnement();
     initialiserChargement();
+    initialiserLienGenerateur();
 
     rendre();
 

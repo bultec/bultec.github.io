@@ -3,8 +3,8 @@
 Cette interface regroupe les étapes 1 à 4 du nouveau mode d'affichage des
 pages générées par `cree_interface_mesure` : rendu autonome, chargement
 d'une configuration, liaison série réelle avec Web Serial et configuration
-intégrée au démarrage. Elle ajoute la copie des mesures aux formats Python
-et tableur.
+intégrée au démarrage. Elle ajoute la copie des données aux formats Python
+et tableur, y compris pour les graphes du mode `commande`.
 
 ## Étape 1 : affichage de démonstration
 
@@ -12,13 +12,14 @@ L'interface affiche :
 
 - à gauche, les informations d'expérience : mode, séries, axes, réglages
   Arduino et commandes ;
-- à droite, trois vues commutables :
+- à droite, des vues commutables :
   - **Graphique** avec Chart.js ;
   - **Tableau** des mesures ;
+  - **Tuiles**, propre au mode `commande` ;
   - **Données** avec la configuration JSON et un aperçu des mesures ;
 - en haut, une zone d'actions avec l'état de la liaison, le bouton
   `Connecter`, les boutons de commande issus de la configuration et les
-  boutons de copie des mesures.
+  boutons de copie des données.
 
 Au démarrage, les données sont fictives : charge puis décharge d'un
 condensateur à travers une résistance, sur 10 secondes, avec deux séries :
@@ -38,8 +39,8 @@ Informations, ouvre un sélecteur de fichiers. Deux formats sont acceptés :
 - **`.json`** : la configuration exportée par `cree_interface_mesure`
   (menu Fichier → Enregistrer la configuration) ;
 - **`.ino`** : une esquisse générée par le même outil. L'interface lit le
-  bloc `// CONFIG_JSON_BEGIN` / `// CONFIG_JSON_END`, retire le préfixe
-  `//` de chaque ligne et interprète le JSON embarqué.
+  bloc `CONFIG_JSON_BEGIN` / `CONFIG_JSON_END`, placé dans un commentaire
+  de bloc `/* ... */`, et interprète directement le JSON embarqué.
 
 Après le chargement, sont mis à jour :
 
@@ -53,8 +54,8 @@ Après le chargement, sont mis à jour :
 
 Ces fichiers ne contiennent **pas de mesures** : le graphique reste vide
 et affiche le message « Aucune mesure chargée » jusqu'à l'acquisition
-série. En mode `commande`, les onglets Graphique et Tableau sont masqués
-et l'onglet Données est sélectionné.
+série. En mode `commande`, les onglets Graphique et Tableau sont masqués,
+l'onglet Tuiles devient disponible et l'onglet Données reste accessible.
 
 En cas de fichier invalide (extension inconnue, JSON illisible, bloc
 `CONFIG_JSON` absent ou incomplet), un message d'erreur reste affiché en
@@ -76,7 +77,21 @@ Le protocole reprend exactement celui des pages générées par
   `\r\n` ;
 - en mode temporel, l'acquisition se termine par une ligne `end` ;
 - en mode point, chaque commande renvoie une ligne de mesure ;
-- en mode commande, chaque commande renvoie une ligne de réponse.
+- en mode commande, la carte répond par une ou plusieurs lignes
+  `CLE=valeur` (par exemple `T1=21.5`). Une commande `unique` et un arrêt
+  `stop` se terminent par une ligne `end` ; une commande périodique répète
+  ses lignes à intervalle régulier, sans `end` intermédiaire.
+  Le séparateur décimal peut être `.` ou `,` ; les clés sont sensibles à
+  la casse et limitées à 1–8 lettres, chiffres ou soulignés. Une ligne
+  sans `=` ou portant une clé inconnue reste affichée dans la zone
+  « Réponse Arduino » sans interrompre le flux.
+- une commande paramétrée (`parametre` dans la configuration) envoie
+  `code:valeur` (par exemple `cal:1.25`). La carte répond
+  `parametre recu`, ou `parametre invalide` pour une valeur illisible ou
+  hors bornes. Ces lignes discrètes ne comportent ni `end` ni mesure et
+  s'affichent dans la zone « Réponse Arduino » (`parametre invalide` en
+  style d'erreur). Pendant une acquisition périodique active, la valeur
+  est prise en compte au cycle suivant, sans arrêt ni relance.
 
 Après envoi, l'interface attend la réponse correspondante. En mode point,
 le bouton de mesure est désactivé jusqu'à la réponse (abandon après 5 s
@@ -84,6 +99,20 @@ sans réponse). En mode temporel, les autres commandes sont désactivées
 pendant l'acquisition ; le bouton **Arrêter** reste disponible. Si la
 configuration active `stop_possible` sans fournir de commande `stop`, un
 bouton **Arrêter** est ajouté automatiquement.
+
+En mode commande, chaque commande déclarée dans la configuration est soit
+`unique` (un clic envoie son code et la réponse met à jour les tuiles),
+soit `periodique` : le clic envoie le code, le bouton devient **Arrêter**
+avec `aria-pressed="true"` et la carte répète ses réponses `CLE=valeur`
+toutes les `intervalle_ms` millisecondes. Un nouveau clic envoie `stop`.
+Une seule commande périodique peut être active : en lancer une autre
+envoie d'abord `stop` à la précédente. La ligne `end`, une erreur
+d'envoi, une déconnexion ou un changement de configuration remettent
+l'état des boutons à zéro. L'intervalle est une consigne pour l'Arduino :
+l'interface ne cadence pas les envois. Une commande portant un
+`parametre` n'est jamais un bouton de la barre supérieure ni un élément
+de la liste **Commandes** : elle est présentée comme une carte dans
+l'onglet Tuiles (voir ci-dessous).
 
 En mode point avec `abscisse_is_saisie: true`, un champ d'abscisse
 apparaît dans la barre supérieure ; sa valeur est associée à la mesure
@@ -109,7 +138,7 @@ Pour les tests sans Arduino, `js/affichage.js` accepte un objet
 simule l'absence de Web Serial. Ce point d'entrée sert uniquement aux
 tests automatisés.
 
-## Copie des mesures
+## Copie des données
 
 En modes `point` et `temporel`, deux boutons apparaissent à droite des
 boutons de commande :
@@ -119,9 +148,11 @@ boutons de commande :
 - **Copier tableur** : texte tabulé compatible avec Regressi, avec une
   ligne de titres et une ligne d'unités.
 
-Ils sont désactivés tant qu'aucune mesure n'est disponible et masqués en
-mode `commande`. La copie utilise `navigator.clipboard` ; si l'API est
-indisponible ou refusée, l'interface se replie sur
+En mode `commande`, les deux mêmes boutons copient les données des tuiles
+graphiques. Ils apparaissent dès qu'il reste au moins un graphe et restent
+désactivés tant qu'aucun graphe ne contient de point. Ils sont masqués
+lorsqu'il n'y a aucun graphe. La copie utilise `navigator.clipboard` ; si
+l'API est indisponible ou refusée, l'interface se replie sur
 `document.execCommand("copy")`, puis signale l'échec dans le pied de page.
 
 Le format Python reprend les noms de l'ancienne page : `t` en mode
@@ -133,12 +164,61 @@ pas dans ce format. Les noms sont repris littéralement : une grandeur
 comme `Δt` ne forme pas un identifiant Python valide, il faut alors
 préférer le format tableur ou renommer la série.
 
+Une valeur non finie, par exemple `NAN` renvoyé par une série calculée
+dont le corps n'a pas encore été écrit, est traitée comme une mesure
+absente : `None` dans le format Python, cellule vide dans le format
+tableur et `—` dans le tableau.
+
 Le format tableur commence par `Mesures Arduino`, puis une ligne
 d'en-têtes, une ligne d'unités et une ligne par mesure. La première
 colonne est `t` en mode temporel, ou la grandeur de l'axe X en mode point.
 Les valeurs sont séparées par des tabulations, sans tabulation finale.
 Le champ `tableur` de la configuration n'est plus nécessaire pour choisir
 le format : les deux boutons restent disponibles.
+
+### Graphes du mode commande
+
+Les données copiées sont celles des tuiles `graphe` encore présentes :
+une tuile supprimée localement n'est pas exportée. Les valeurs sont les
+valeurs brutes de l'historique, sans arrondi d'affichage, et l'abscisse
+est le temps écoulé en secondes.
+
+Plusieurs tuiles graphiques partageant la même clé ne produisent qu'une
+seule série. La fenêtre exportée est alors la plus large autorisée par
+les `points_max` des graphes encore présents pour cette clé. La première
+tuile de la clé fournit la grandeur et l'unité.
+
+En Python, chaque graphe produit une liste de temps et une liste de
+valeurs. Avec un seul graphe, les noms sont `t` et la grandeur, comme en
+mode temporel. Avec plusieurs graphes, les temps sont numérotés `t1`,
+`t2`, etc. ; les grandeurs sont rendues uniques par un suffixe
+automatique en cas de doublon. Les identifiants Python sont normalisés
+(accents et caractères non valides remplacés), et `tableau_masjuscule`
+reste appliqué.
+
+Pour le tableur, chaque graphe occupe une paire de colonnes temps/valeur
+dans un tableau unique. Les temps sont nommés `t1`, `t2`, etc. et les
+grandeurs sont rendues uniques (`T1`, `T2` en cas de doublon). Les lignes
+sont complétées par des cellules vides lorsque les séries n'ont pas la
+même longueur. Exemple avec deux graphes :
+
+```text
+Mesures Arduino
+t1	T	t2	P
+s	°C	s	W
+0	21.5	0	10.2
+0.5	21.6	0.5	10.1
+1	21.7	1	10.0
+```
+
+## Suppression du dernier point
+
+En mode `point` uniquement, un bouton **Suppr. dernier point** apparaît
+dans la barre supérieure, avant les boutons de copie. Il retire le dernier
+point de la série affichée (abscisse et valeurs de toutes les séries),
+puis met à jour le tableau, le graphique, l'état et les boutons de copie.
+Comme dans l'ancienne page, il est sans effet lorsqu'aucun point n'est
+présent ; il est alors désactivé. Il est masqué dans les autres modes.
 
 ## Graphique
 
@@ -151,6 +231,115 @@ Le rendu reprend celui de `cree_interface_mesure` :
 - points de rayon 3, remplissage à 50 % d'opacité ;
 - légende à droite, déplacée en bas sur les petits écrans ;
 - titres et graduations des axes en bleu.
+
+## Onglet Tuiles (mode commande)
+
+L'onglet **Tuiles** n'apparaît qu'en mode `commande`, et il est alors
+sélectionné par défaut. Il présente les données envoyées par la carte sous
+forme de cartes indépendantes, empilées en grille adaptative. Chaque
+réponse `CLE=valeur` met à jour toutes les tuiles qui partagent cette clé,
+sans reconstruire la grille.
+
+Chaque tuile possède un `id` stable, une `cle`, un `type`, un `titre`, une
+`grandeur`, une `unite`, une voie `arduino_pin` documentaire, un
+`type_mesure` facultatif et une `valeur` initiale facultative. Cinq types
+sont disponibles :
+
+- `valeur` : nombre mis en forme, avec unité facultative ;
+- `jauge` : nombre positionné entre `min` et `max`, avec une barre de
+  progression ;
+- `voyant` : état coloré (`marche`, `arret`, `alerte`) et son libellé ;
+- `texte` : chaîne libre, par exemple une couleur ou un message ;
+- `graphe` : nuage de points temporel, avec un point par valeur numérique
+  reçue pour la clé.
+
+Les tuiles et les commandes sont décrites par la configuration :
+
+```json
+{
+  "mode": "commande",
+  "commandes": [
+    {"texte_bouton": "Mesurer", "arduino": "mesure", "mode": "unique"},
+    {"texte_bouton": "Suivre T", "arduino": "suivre",
+     "mode": "periodique", "intervalle_ms": 500},
+    {"texte_bouton": "Étalonner", "arduino": "cal", "mode": "unique",
+     "parametre": {
+       "libelle": "Référence", "variable": "calibration",
+       "type": "nombre", "unite": "V", "defaut": "5.0",
+       "min": "0", "max": "5", "pas": "0.01"
+     }}
+  ],
+  "series": [],
+  "tuiles": [
+    {"id": "tuile-1", "cle": "T1", "type": "valeur",
+     "titre": "Température", "grandeur": "T", "unite": "°C",
+     "arduino_pin": "A0", "type_mesure": "tension", "precision": 1},
+    {"id": "tuile-2", "cle": "T1", "type": "graphe",
+     "titre": "Évolution de T", "grandeur": "T", "unite": "°C",
+     "arduino_pin": "A0", "points_max": 300},
+    {"id": "tuile-3", "cle": "P1", "type": "jauge",
+     "titre": "Puissance", "unite": "W", "arduino_pin": "A1",
+     "min": 0, "max": 50}
+  ]
+}
+```
+
+- `cle` est requise et suit `[A-Za-z0-9_]{1,8}` ; plusieurs tuiles
+  peuvent partager la même clé (par exemple une valeur et un graphe).
+- `type_mesure` est facultatif (`tension`, `brut`, `numerique` ou
+  `duree`) : il décrit la lecture de la voie pour l'esquisse Arduino
+  générée. L'interface d'affichage le conserve tel quel mais ne l'utilise
+  pas ; sans ce champ, la carte choisit `tension` pour une voie vide ou
+  commençant par `A`, et `numerique` sinon.
+- `valeur` n'est qu'une valeur initiale de démonstration : les valeurs
+  reçues sont conservées séparément et ne réécrivent jamais la
+  configuration d'origine.
+- `min` et `max` ne concernent que `jauge` (défaut `0` et `100`) ;
+  `points_max` ne concerne que `graphe` (10 à 5000, défaut `300`) ;
+  `precision` est facultative (0 à 10, sinon celle de la configuration).
+
+La clé `tuiles` est facultative : une configuration sans tuiles reste
+valide, et le mode commande sans tuile est accepté. Les `id` sont rendus
+uniques à la lecture, et un type inconnu retombe sur `valeur`.
+
+Une commande portant un `parametre` (toujours de mode `unique`, même si
+la configuration indique `periodique`) apparaît comme une carte
+`.tuile.tuile-commande-parametree` dans la grille `#tuiles-grille`, en
+tête avant les tuiles de mesure, et non dans la barre supérieure ni dans
+la liste **Commandes**. La carte affiche son titre (`texte_bouton`), le code
+Arduino, le libellé du paramètre, l'unité et un champ texte
+`inputmode="decimal"` prérempli avec `defaut` ; le bouton **Envoyer**
+(ou la touche Entrée) transmet `code:valeur` normalisé, par exemple
+`cal:1.25` avec une virgule convertie en point. La saisie est validée
+avant envoi (champ vide, valeur non numérique, bornes `min`/`max`) : un
+refus affiche un message dans la carte sans rien envoyer. L'envoi exige
+un port série connecté et ne modifie ni n'arrête la commande périodique
+en cours. La configuration conserve `parametre` (libellé, variable,
+`type` forcé à `nombre`, unité, `defaut`, `min`/`max`/`pas` non vides)
+et force `mode: "unique"`. Le message `#tuiles-vide` ne s'affiche que
+s'il n'y a ni carte de commande paramétrée ni tuile de mesure.
+
+Pour un graphe, l'abscisse est le temps écoulé en secondes depuis le
+premier point reçu dans la session ; le graphique conserve au plus
+`points_max` points (anneau glissant). Le bouton **Effacer** vide
+l'historique de la clé, partagé par toutes les tuiles de cette clé.
+
+Le bouton **Effacer les graphes**, placé au-dessus de la grille des
+tuiles, vide en une fois les historiques de tous les graphes. Il est
+visible dès qu'il existe au moins un graphe et désactivé quand aucun
+graphe ne contient de points. Il conserve les cartes, contrairement au
+bouton `×` qui supprime une tuile localement. Les tuiles de valeur, jauge,
+voyant et texte ne sont pas modifiées. Les instances Chart.js sont
+détruites à chaque re-rendu, suppression ou changement de configuration,
+et recolorées lors d'un changement de thème.
+
+Les tuiles ne sont pas ajoutées depuis l'interface d'affichage : elles
+sont définies dans la configuration, avec leur clé, par le générateur. Le
+bouton `×` de chaque carte la **supprime** localement pour la session ; la
+suppression met à jour l'aperçu JSON de l'onglet Données, mais n'est pas
+enregistrée dans le fichier d'origine. Sans tuile ni carte de commande
+paramétrée, un message rappelle que les tuiles se créent dans le
+générateur.
 
 ## Thèmes
 
@@ -165,6 +354,12 @@ l'autorise ; sinon il reste actif pour la session. Les couleurs des
 séries sont volontairement identiques dans les trois thèmes. Seule la
 teinte des axes du graphique s'éclaircit en thème Nuit pour rester
 lisible.
+
+Le pied de page contient aussi un lien **Créer une configuration…** vers
+`../cree_interface_mesure/index.html`. Le chemin est relatif au dossier de
+l'interface : il fonctionne lorsque les deux dossiers sont côte à côte,
+en local comme sur un hébergement. Le lien est masqué lorsque la page est
+intégrée (notebook, configuration injectée) ou affichée dans une iframe.
 
 ## Ouvrir l'interface
 
@@ -192,7 +387,7 @@ interface_web/
     themes.css           thèmes « vif » et « nuit »
   js/
     donnees-exemple.js   jeu de données de démonstration
-    affichage.js         rendu, chargement des configurations, Web Serial
+    affichage.js         rendu, chargement, tuiles, Web Serial
   vendor/
     chart.umd.min.js     Chart.js 4.4.7 (build UMD)
     LICENCE-chartjs.txt  licence MIT de Chart.js
@@ -313,6 +508,6 @@ sous l'étiquette « ancienne page ».
    `my_init`, dans la version web comme dans la version Python du
    générateur. Les pages HTML déjà générées restent autonomes.
 3. **Options complémentaires** à reprendre de l'ancienne page avant son
-   retrait, selon les besoins : suppression du dernier point en mode
-   `point`. La copie presse-papier et l'export tableur sont désormais
+   retrait, selon les besoins. La copie presse-papier, l'export tableur et
+   la suppression du dernier point en mode `point` sont désormais
    disponibles dans l'interface.

@@ -1,0 +1,1182 @@
+/* =====================================================================
+   Recréation web de l'interface de cree_interface_mesure.py
+   Feuille de style unique — aucune dépendance externe.
+   ===================================================================== */
+
+:root {
+  --fond-page: #dfe4ea;
+  --degrade-1: #d7e4f2;
+  --degrade-2: #e5ddf0;
+  --fenetre: #f4f5f7;
+  --panneau: #fbfbfc;
+  --blanc: #ffffff;
+  --texte: #1f2328;
+  --texte-doux: #5b626b;
+  --texte-faible: #8b929a;
+  --titre-section: #343b43;
+  --bord: #ced2d9;
+  --bord-fort: #b3b9c2;
+  --bord-doux: #e6e9ee;
+  --accent: #1467c5;
+  --accent-fonce: #0f55a4;
+  --accent-clair: #e8f1fb;
+  --accent-clair-survol: #d9e8fa;
+  --rouge: #b3261e;
+  --erreur-fond: #fdecea;
+  --erreur-bord: #f3c3be;
+  --fond-pre: #f6f8fa;
+  --rayon-panneau: 8px;
+  --rayon-controle: 6px;
+  --ombre-panneau: 0 1px 2px rgba(24, 34, 50, 0.06);
+  --ombre-fenetre: 0 22px 55px rgba(24, 34, 50, 0.24);
+  --police: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --police-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  font-family: var(--police);
+  font-size: 13px;
+  color: var(--texte);
+  background:
+    radial-gradient(1100px 600px at 15% -10%, var(--degrade-1) 0%, transparent 60%),
+    radial-gradient(900px 550px at 105% 105%, var(--degrade-2) 0%, transparent 58%),
+    var(--fond-page);
+}
+
+/* --- Fenêtre --------------------------------------------------------- */
+
+.fenetre {
+  width: min(1040px, 100%);
+  height: min(880px, calc(100vh - 48px));
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--fenetre);
+  border: 1px solid rgba(26, 34, 46, 0.22);
+  border-radius: 10px;
+  box-shadow: var(--ombre-fenetre);
+}
+
+.barre-titre {
+  flex: 0 0 auto;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 12px;
+  background: linear-gradient(#fdfefe, #eef0f3);
+  border-bottom: 1px solid var(--bord);
+}
+
+.icone-app {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  color: #fff;
+  background: linear-gradient(140deg, #2f86e8, #1159ad);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.icone-app svg {
+  width: 100%;
+  height: 100%;
+}
+
+.titre-app {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controles-fenetre {
+  margin-left: auto;
+  display: flex;
+  align-self: stretch;
+}
+
+.controle {
+  width: 42px;
+  border: 0;
+  background: transparent;
+  color: #4b525b;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.controle:hover {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.controle.controler-fermer:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+/* --- Barre de menus -------------------------------------------------- */
+
+.barre-menu {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  background: #f2f3f5;
+  border-bottom: 1px solid var(--bord);
+}
+
+.menu {
+  position: relative;
+  width: max-content;
+}
+
+.menu-declencheur {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-declencheur:hover,
+.menu-declencheur[aria-expanded="true"] {
+  background: #e2e6ec;
+}
+
+.menu-liste {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  z-index: 60;
+  min-width: 286px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--blanc);
+  border: 1px solid #b9bec7;
+  border-radius: 7px;
+  box-shadow: 0 12px 32px rgba(20, 28, 40, 0.2);
+}
+
+.menu-liste[hidden] {
+  display: none;
+}
+
+.menu-item {
+  width: 100%;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--accent-clair);
+}
+
+.menu-separateur {
+  height: 1px;
+  margin: 4px 8px;
+  background: #e3e6ea;
+}
+
+/* --- Contenu --------------------------------------------------------- */
+
+.contenu {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 0;
+}
+
+/* --- Groupes (LabelFrame) -------------------------------------------- */
+
+.groupe {
+  min-width: 0;
+  margin: 0;
+  padding: 11px 13px 13px;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.groupe > legend {
+  padding: 0 6px;
+  color: var(--titre-section);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.groupe[disabled] {
+  background: #f3f4f6;
+}
+
+.cadre-sortie {
+  flex: 0 0 auto;
+}
+
+.ligne-sortie {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.ligne-sortie label {
+  font-weight: 500;
+}
+
+/* --- Champs ---------------------------------------------------------- */
+
+input[type="text"],
+input[type="number"],
+select {
+  height: 30px;
+  min-width: 0;
+  padding: 3px 8px;
+  color: inherit;
+  font: inherit;
+  background: var(--blanc);
+  border: 1px solid var(--bord-fort);
+  border-radius: var(--rayon-controle);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+input[type="text"]:hover:not(:disabled),
+input[type="number"]:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: #929aa5;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(20, 103, 197, 0.16);
+}
+
+input:disabled,
+select:disabled {
+  color: var(--texte-faible);
+  background: #eef0f2;
+  border-color: #d5d9de;
+  cursor: default;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  cursor: default;
+}
+
+.champ-court {
+  width: 82px;
+  text-align: right;
+}
+
+.champ-broche {
+  width: 110px;
+}
+
+.champ-type {
+  min-width: 168px;
+}
+
+/* --- Cases à cocher et boutons radio --------------------------------- */
+
+.case,
+.radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 1px;
+  color: var(--texte);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.case + .case {
+  margin-top: 2px;
+}
+
+.case-forte {
+  font-weight: 600;
+}
+
+.case:has(input:disabled),
+.radio:has(input:disabled) {
+  color: var(--texte-faible);
+  cursor: default;
+}
+
+.options-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin-bottom: 2px;
+}
+
+.radio {
+  padding: 2px 0;
+}
+
+/* --- Aides et notes -------------------------------------------------- */
+
+.aide {
+  margin: 7px 0 0;
+  color: var(--texte-doux);
+  line-height: 1.45;
+}
+
+.aide code {
+  font-family: var(--police-mono);
+  font-size: 11.5px;
+  background: #eceef1;
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+.petit-aide {
+  margin-top: -4px;
+  color: var(--texte-faible);
+  font-size: 11.5px;
+}
+
+/* --- Boutons --------------------------------------------------------- */
+
+.btn {
+  height: 30px;
+  padding: 4px 14px;
+  color: var(--accent-fonce);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--blanc);
+  border: 1px solid var(--bord-fort);
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--accent-clair);
+  border-color: #9db9da;
+}
+
+.btn:active:not(:disabled) {
+  background: var(--accent-clair-survol);
+}
+
+.btn:focus-visible,
+.onglet:focus-visible,
+.menu-declencheur:focus-visible,
+.controle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.btn:disabled {
+  color: var(--texte-faible);
+  background: #eff1f3;
+  border-color: #d8dbe0;
+  cursor: default;
+}
+
+.btn-primaire {
+  color: #fff;
+  font-weight: 600;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.btn-primaire:hover:not(:disabled) {
+  background: var(--accent-fonce);
+  border-color: transparent;
+}
+
+.btn-supprimer {
+  height: 28px;
+  padding: 3px 10px;
+  color: var(--texte-doux);
+  font-weight: 400;
+  background: var(--blanc);
+  border-color: var(--bord);
+}
+
+.btn-supprimer:hover:not(:disabled) {
+  color: var(--rouge);
+  border-color: var(--erreur-bord);
+  background: var(--erreur-fond);
+}
+
+/* --- Notebook -------------------------------------------------------- */
+
+.notebook {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.onglets {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--fenetre);
+  border-bottom: 1px solid var(--bord);
+}
+
+.onglets::-webkit-scrollbar {
+  display: none;
+}
+
+.onglet {
+  position: relative;
+  top: 1px;
+  padding: 8px 16px;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--rayon-controle) var(--rayon-controle) 0 0;
+  cursor: pointer;
+}
+
+.onglet:hover:not(.desactive):not(.actif) {
+  color: var(--accent-fonce);
+  background: var(--accent-clair);
+}
+
+.onglet.actif {
+  margin-bottom: -1px;
+  color: var(--accent-fonce);
+  font-weight: 600;
+  background: var(--panneau);
+  border-color: var(--bord);
+}
+
+.onglet.desactive {
+  color: #a6abb2;
+  cursor: default;
+}
+
+.panneaux {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 12px;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.panneau {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  padding-right: 3px;
+}
+
+.panneau.actif {
+  display: flex;
+}
+
+.panneau[hidden] {
+  display: none;
+}
+
+.panneau-liste.actif {
+  overflow: hidden;
+}
+
+.panneau-apercu.actif {
+  overflow: hidden;
+  padding-right: 0;
+}
+
+.actions-panneau {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.zone-liste {
+  flex: 1 1 auto;
+  min-height: 60px;
+  overflow: auto;
+  padding-right: 3px;
+}
+
+.zone-arduino {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 7px 12px;
+  padding-bottom: 2px;
+}
+
+.zone-arduino .groupe {
+  padding: 9px 13px 11px;
+}
+
+#fs-arduino-fichier {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#fs-arduino-series {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+#fs-arduino-abscisse,
+#fs-arduino-tempo {
+  grid-column: 1 / -1;
+}
+
+.ligne-cases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin-top: 2px;
+}
+
+.ligne-cases .case + .case {
+  margin-top: 0;
+}
+
+/* --- Grilles de formulaire ------------------------------------------- */
+
+.grille-formulaire {
+  display: grid;
+  grid-template-columns: max-content minmax(90px, max-content) minmax(0, 1fr);
+  gap: 9px 10px;
+  align-items: center;
+}
+
+.grille-formulaire > label {
+  font-weight: 500;
+}
+
+.sur-deux-colonnes {
+  grid-column: 2 / -1;
+}
+
+.grille-formulaire > .sur-deux-colonnes {
+  width: 100%;
+}
+
+.champ-avec-suffixe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.champ-avec-suffixe > span {
+  color: var(--texte-doux);
+}
+
+.grille-arduino {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
+.grille-arduino > .petit-aide.sur-deux-colonnes {
+  grid-column: 2 / -1;
+  margin-top: -4px;
+}
+
+.grille-deux {
+  grid-template-columns: max-content max-content;
+}
+
+.ligne-champs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Tables de données ----------------------------------------------- */
+
+.table-donnees {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.entete-table,
+.ligne-donnees {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+
+.table-commandes .entete-table,
+.table-commandes .ligne-donnees {
+  grid-template-columns:
+    minmax(0, 2.2fr) minmax(0, 2fr) minmax(82px, auto)
+    minmax(84px, 104px) 92px;
+}
+
+.table-tuiles .entete-table,
+.table-tuiles .ligne-donnees {
+  grid-template-columns:
+    minmax(58px, 72px) minmax(84px, 108px) minmax(0, 1.4fr)
+    minmax(0, 1fr) minmax(52px, 68px) minmax(52px, 68px)
+    minmax(88px, 118px) minmax(52px, 64px) minmax(52px, 64px) 92px;
+}
+
+.table-series .entete-table,
+.table-series .ligne-donnees {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 92px;
+}
+
+.table-arduino-series .entete-table,
+.table-arduino-series .ligne-donnees {
+  grid-template-columns: minmax(82px, max-content) minmax(90px, 150px) minmax(150px, 230px);
+  justify-content: start;
+}
+
+.entete-table {
+  padding: 0;
+  color: #48515b;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ligne-donnees {
+  padding: 1px 0;
+}
+
+.ligne-donnees input,
+.ligne-donnees select {
+  width: 100%;
+}
+
+.ligne-donnees .btn-supprimer {
+  width: 92px;
+}
+
+.ligne-donnees input.case-periodique {
+  width: auto;
+  justify-self: center;
+}
+
+.ligne-donnees input.champ-intervalle {
+  text-align: right;
+}
+
+.ligne-donnees input.champ-intervalle:disabled {
+  color: var(--texte-faible);
+  background: #eef0f3;
+}
+
+.table-commandes .ligne-donnees > .commande-parametre {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  padding: 3px 0 2px;
+}
+
+.commande-parametre .case-parametre-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #333a42;
+}
+
+.ligne-donnees input.case-parametre {
+  width: auto;
+  margin: 0;
+}
+
+.commande-parametre .champs-parametre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.commande-parametre .champs-parametre[hidden] {
+  display: none;
+}
+
+.commande-parametre .champ-parametre-libelle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #48515b;
+}
+
+.ligne-donnees .champ-parametre-libelle input.champ-parametre {
+  width: 78px;
+  min-width: 0;
+}
+
+.ligne-donnees .champ-parametre-libelle input.parametre-libelle {
+  width: 112px;
+}
+
+.ligne-donnees .champ-parametre-libelle input.parametre-variable {
+  width: 104px;
+}
+
+.ligne-donnees .champ-parametre-libelle input.parametre-unite {
+  width: 54px;
+}
+
+.ligne-donnees .champ-parametre-libelle input.parametre-defaut {
+  width: 72px;
+}
+
+.ligne-donnees .champ-parametre-libelle input.parametre-min,
+.ligne-donnees .champ-parametre-libelle input.parametre-max,
+.ligne-donnees .champ-parametre-libelle input.parametre-pas {
+  width: 60px;
+}
+
+.table-tuiles .ligne-donnees > input[type="text"],
+.table-tuiles .ligne-donnees > select {
+  min-width: 0;
+}
+
+.table-tuiles .ligne-donnees > .champ-jauge[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.table-tuiles .ligne-donnees > input[type="text"] {
+  text-align: left;
+}
+
+.table-arduino-series .ligne-donnees > span {
+  color: #3d444c;
+}
+
+.table-arduino-series .ligne-donnees {
+  padding: 2px 0;
+}
+
+.liste-vide {
+  padding: 10px 2px;
+  color: var(--texte-faible);
+  font-size: 12px;
+}
+
+/* --- Axes ------------------------------------------------------------ */
+
+.grille-axes {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px 10px;
+  align-items: center;
+  max-width: 720px;
+}
+
+.grille-axes > label {
+  font-weight: 500;
+}
+
+.entete-colonne {
+  color: #48515b;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 0 2px;
+}
+
+/* --- Aperçus de code ------------------------------------------------- */
+
+.apercu-code {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  color: var(--texte);
+  font-family: var(--police-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  background: var(--fond-pre);
+  border: 1px solid var(--bord-doux);
+  border-radius: var(--rayon-controle);
+}
+
+.apercu-code code {
+  font: inherit;
+}
+
+.apercu-code .commentaire {
+  color: #008000;
+  font-style: italic;
+}
+
+.apercu-code .chaine {
+  color: #a31515;
+}
+
+.apercu-code .nombre {
+  color: #098658;
+}
+
+.apercu-code .motcle {
+  color: #0000ff;
+  font-weight: 600;
+}
+
+.apercu-code .litteral {
+  color: #0000ff;
+}
+
+.apercu-code .preproc {
+  color: #808000;
+  font-weight: 600;
+}
+
+/* --- Barre de statut ------------------------------------------------- */
+
+.barre-statut {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 11px;
+}
+
+.statut {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.actions-statut {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* --- Dialogue -------------------------------------------------------- */
+
+.dialogue {
+  width: min(500px, calc(100vw - 40px));
+  padding: 0;
+  color: var(--texte);
+  background: var(--blanc);
+  border: 1px solid #b9bec7;
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(15, 22, 34, 0.28);
+}
+
+.dialogue::backdrop {
+  background: rgba(20, 28, 40, 0.36);
+}
+
+.dialogue form {
+  padding: 17px 19px 15px;
+}
+
+.dialogue h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.dialogue p {
+  margin: 0;
+  color: #3d444c;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.dialogue-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* --- Notification ---------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 100;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 9px 17px;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  background: #23272e;
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(15, 22, 34, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --- Adaptations écran réduit ---------------------------------------- */
+
+@media (max-width: 820px) {
+  body {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .fenetre {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .titre-app {
+    font-size: 12.5px;
+  }
+
+  .ligne-sortie {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .ligne-sortie .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .barre-statut {
+    flex-wrap: wrap;
+  }
+
+  .actions-statut {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .grille-formulaire,
+  .grille-arduino {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zone-arduino {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #fs-arduino-fichier,
+  #fs-arduino-series {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .grille-formulaire > label {
+    margin-top: 4px;
+  }
+
+  .sur-deux-colonnes,
+  .grille-arduino > .petit-aide.sur-deux-colonnes {
+    grid-column: 1 / -1;
+  }
+
+  .table-commandes .entete-table,
+  .table-commandes .ligne-donnees {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto 92px;
+  }
+
+  .table-tuiles .entete-table,
+  .table-tuiles .ligne-donnees {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .table-tuiles .entete-table > span:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(3) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(4) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(5) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(7) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(8) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(9) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .table-tuiles .entete-table > span:nth-child(10) {
+    display: none;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(3) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(4) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(5) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(7) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(8) {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(9) {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  .table-tuiles .ligne-donnees > :nth-child(10) {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: 100%;
+  }
+
+  .table-tuiles .ligne-donnees > .champ-jauge[hidden] {
+    display: none;
+  }
+
+  .table-series .entete-table,
+  .table-series .ligne-donnees {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 92px;
+  }
+
+  .table-arduino-series .entete-table,
+  .table-arduino-series .ligne-donnees {
+    grid-template-columns: minmax(70px, max-content) minmax(80px, 1fr) minmax(130px, 1fr);
+  }
+
+  .grille-axes {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
