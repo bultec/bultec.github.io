@@ -1,15 +1,180 @@
 <!DOCTYPE HTML>
 <html>
 	<head>
-		<title>Web Sciences - Mesures Arduino</title>
+		<title>Web Sciences - Interface de mesures Arduino dans le navigateur</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="Robots" content="all">
 		<meta name="author" content="Philippe Campion">
-		<meta name="description" content="Mesures physiques et chimiques à l'aide d'une carte Arduino">
+		<meta name="description" content="Créez et utilisez une interface de mesures Arduino dans votre navigateur : graphes, tableau, tuiles, export Python et tableur, sans installation.">
 		<meta name="keywords" content="physique,chimie,lyc&eacute;e,lycee,Arduino,interface,mesure,mesures,laboratoire,labo,web_sciences.py,
 		web-sciences,duinolabo,&eacute;ducation,bac,lyc&eacute;e,enseignement,spécialité,premi&egrave;re,terminale,scientifique">
 		<link rel="stylesheet" href="assets/css/main.css" />
+		<style>
+			.accueil-hero h1 {
+				margin-bottom: 0.45em;
+				max-width: 16em;
+			}
+			.accueil-chapo {
+				font-size: 1.2em;
+				line-height: 1.65;
+				color: #3d4449;
+				margin-bottom: 1.5em;
+			}
+			.accueil-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75em;
+				margin: 0 0 1.25em;
+				padding: 0;
+				list-style: none;
+			}
+			.accueil-actions li {
+				margin: 0;
+				padding: 0;
+			}
+			.accueil-points {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45em 1.5em;
+				margin: 0 0 2em;
+				padding: 0;
+				list-style: none;
+				font-size: 0.9em;
+				color: #65707d;
+			}
+			.accueil-points li {
+				margin: 0;
+				padding: 0;
+			}
+			.accueil-points li:before {
+				content: "\2713";
+				margin-right: 0.45em;
+				color: #f56a6a;
+				font-weight: 700;
+			}
+			.accueil-apercu {
+				margin: 1.75em 0 2.75em;
+				border: 1px solid #dce2eb;
+				border-radius: 0.6em;
+				overflow: hidden;
+				background: #ffffff;
+				box-shadow: 0 1.25em 2.5em rgba(28, 46, 78, 0.14);
+			}
+			.accueil-apercu img {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+			.accueil-apercu figcaption {
+				padding: 0.7em 1.1em;
+				border-top: 1px solid #e5e9f0;
+				background: #f6f8fb;
+				font-size: 0.82em;
+				color: #65707d;
+			}
+			.accueil-etapes,
+			.accueil-atouts {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 1.25em 1.75em;
+				margin: 1.25em 0 2.5em;
+			}
+			.accueil-etapes {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 1.1em;
+			}
+			.accueil-etape,
+			.accueil-atout {
+				padding: 1.2em 1.3em;
+				border: 1px solid #e1e6ef;
+				border-radius: 0.5em;
+				background: #f7f9fc;
+			}
+			.accueil-etape h3,
+			.accueil-atout h3 {
+				margin: 0 0 0.55em;
+				font-size: 1em;
+				line-height: 1.35;
+			}
+			.accueil-etape p,
+			.accueil-atout p {
+				margin: 0;
+				font-size: 0.92em;
+				line-height: 1.6;
+			}
+			.accueil-numero {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 2em;
+				height: 2em;
+				margin-bottom: 0.7em;
+				border-radius: 50%;
+				background: #f56a6a;
+				color: #ffffff;
+				font-size: 0.85em;
+				font-weight: 700;
+			}
+			.accueil-atout {
+				background: transparent;
+				border-left: 3px solid #f56a6a;
+				border-top: 0;
+				border-right: 0;
+				border-bottom: 0;
+				border-radius: 0;
+				padding: 0.1em 0 0.1em 1.1em;
+			}
+			.accueil-secondaire {
+				margin: 2.25em 0;
+				padding: 1.25em 1.5em;
+				border-left: 4px solid #3d4449;
+				background: #f5f6f7;
+			}
+			.accueil-secondaire h3 {
+				margin: 0 0 0.45em;
+			}
+			.accueil-secondaire p {
+				margin: 0;
+			}
+			.accueil-final {
+				margin-top: 2.5em;
+				padding: 1.75em 1.85em;
+				border: 1px solid #d8e2f3;
+				border-radius: 0.6em;
+				background: linear-gradient(135deg, #eef4ff, #f7f9fc);
+			}
+			.accueil-final h2 {
+				margin: 0 0 0.5em;
+				border-bottom: 0;
+				padding-bottom: 0;
+			}
+			.accueil-final p {
+				margin-bottom: 1.25em;
+			}
+			.accueil-final .accueil-actions {
+				margin-bottom: 0;
+			}
+			@media screen and (max-width: 980px) {
+				.accueil-etapes {
+					grid-template-columns: 1fr;
+				}
+			}
+			@media screen and (max-width: 736px) {
+				.accueil-atouts {
+					grid-template-columns: 1fr;
+				}
+				.accueil-hero h1 {
+					font-size: 1.75em;
+				}
+				.accueil-chapo {
+					font-size: 1.05em;
+				}
+				.accueil-final {
+					padding: 1.35em;
+				}
+			}
+		</style>
 	</head>
 	<body class="is-preload">
 
@@ -33,66 +198,108 @@
 
 							<!-- Content -->
 								<div>
-									<header class="main">
-										<h1></h1>
-										<h1>Présentation</h1>
+									<header class="main accueil-hero">
+										<h1>Votre Arduino devient une interface de mesures.</h1>
 									</header>
-									
-									<h2>Transformez votre carte <em>Arduino</em> en <em>interface de mesures</em></h2>
-									<h3><em><strong>web-sciences</strong></em> pour les enseignants de sciences</h3>
-									<ul>
-									<li>permet de réaliser des systèmes de mesures à l'aide d'un navigateur et d'une carte <em>Arduino</em>.</li>
-									<li>ne nécessite que quelques lignes de code.</li>
-									<li><strong>simplifie considérablement</strong> la réalisation de <em>mesures temporelles</em> ou <em>point par point</em> à l'aide d'une carte <em>Arduino</em>.</li>
+
+									<p class="accueil-chapo"><strong>Web-Sciences</strong> transforme votre carte Arduino en véritable poste de mesure : créez votre configuration, générez l'esquisse, puis pilotez vos expériences depuis une interface web claire et prête à l'emploi. Aucun développement web à réaliser : tout se passe dans le navigateur.</p>
+
+									<ul class="actions accueil-actions">
+										<li><a href="interface_web/" class="button primary large">Ouvrir l'interface de mesures</a></li>
+										<li><a href="cree_interface_mesure/" class="button large">Créer mon interface</a></li>
 									</ul>
 
-									<hr />
-									
-									<p><em><strong>web-sciences</strong></em> se présente sous la forme d'un module <code>javascript</code> qui utilise l'API <code>Web Serial</code> de <em>Google</em>.
-										Il peut donc être utilisé sur un serveur <code>Jupyter</code> en ligne (comme capytale ou binder) ou bien sûr en local.</p>
-									
-									<hr />
-										
-									<h3><em>Comment utiliser <strong>web-sciences</strong></em> ?</h3>
-									<ul>
-									<li>Avec <code>Jupyter</code>: l'enseignant peut réaliser des notebooks contenant une cellule de <em>mesures</em> à laquelle il associe une partie <em>exploitation des données</em>.</li>
-									<li>De façon plus classique: les mesures sont réalisées à l'aide d'un navigateur et l'exploitation les données peut se faire sous <code>python</code> ou à l&#39;aide d&#39;un tableur comme <code>Régressi</code>.</li>
+									<ul class="accueil-points">
+										<li>Chrome et Edge récents</li>
+										<li>Export Python et tableur</li>
+										<li>Interface autonome</li>
 									</ul>
-									
-									<span class="image main"><img src="images/image_2.svg"" alt="" /></span>
 
-									<hr />
-									
-									<h4>Pourquoi utiliser web-sciences</h4>
-									<dl>
-										<dt>Universalité et simplicité</dt>
-										<dd>
-											Il existe beaucoup de capteurs pour la carte Arduino (Grove par exemple).
+									<figure class="accueil-apercu">
+										<img src="images/interface_web_apercu.png" alt="Aperçu de l'interface de mesures Web-Sciences : graphique d'un condensateur et panneau de configuration de l'expérience." />
+										<figcaption>L'interface de mesures : graphique en temps réel, tableau, tuiles et export des données.</figcaption>
+									</figure>
 
-											Un simple navigateur et 5 lignes de codes suffisent pour créer une interface de communication avec la carte.
-											Le système fonctionne quelque soit la façon d'exploiter les données choisie : 
-											<ul>
-												<li>Jupyter</li>
-												<li>Python</li>
-												<li>Régressi ou tableur</li>
-											</ul>
-										</dd>		
+									<h2>De l'idée à la mesure en trois étapes</h2>
+									<div class="accueil-etapes">
+										<div class="accueil-etape">
+											<span class="accueil-numero">1</span>
+											<h3>Configurez votre expérience</h3>
+											<p>Choisissez le mode de fonctionnement — point, temporel ou commande —, les séries, les axes, les commandes et les tuiles d'affichage dans le générateur.</p>
+										</div>
+										<div class="accueil-etape">
+											<span class="accueil-numero">2</span>
+											<h3>Générez l'esquisse Arduino</h3>
+											<p>Le générateur produit une esquisse <code>.ino</code> avec sa configuration intégrée, prête à être téléversée avec l'IDE Arduino. Vous pouvez aussi exporter la configuration en JSON.</p>
+										</div>
+										<div class="accueil-etape">
+											<span class="accueil-numero">3</span>
+											<h3>Mesurez dans le navigateur</h3>
+											<p>Ouvrez l'interface, chargez l'esquisse ou le JSON, connectez la carte avec Web Serial, puis lancez l'acquisition. Les mesures s'affichent immédiatement.</p>
+										</div>
+									</div>
 
-										<dt>Efficacité</dt>
-										<dd>
-											<p>Sans remplacer un oscilloscope ou une interface de mesures, le système peut néanmoins effectuer des mesures temporelles de 100 ou 200 points jusqu'à une fréquence de 40kHz, ce qui est largement suffisant dans la plupart des cas du programmes de lycée.</p>
-										</dd>
-										<dt>Pédagogie</dt>
-										<dd>
-											<p>Dans la mesure où toutes les activités sont basées sur le même modèle, (en particulier sous Jupyter), les élèves, conformément au B.O. Français, se familiarisent rapidement avec l'environnement <em>python</em> pour analyser leurs résultats.</p>
-										</dd>
-										<dt>Documentation</dt>
-										<dd>
-											<p>Sont également fournis plusieurs exemples documentés, fonctionnels et testés avec des élèves, applicables au programme Français de sciences physiques dans les classes de lycée.</p>
-										</dd>
-									</dl>
-									
+									<h2>Une interface pensée pour le laboratoire</h2>
+									<div class="accueil-atouts">
+										<div class="accueil-atout">
+											<h3>Trois modes, un même outil</h3>
+											<p>Mesures ponctuelles, acquisitions temporelles ou commandes interactives : choisissez le mode adapté à votre expérience.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Des résultats lisibles</h3>
+											<p>Graphique, tableau de mesures et tuiles pour les valeurs, jauges, voyants, textes et graphes.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Aucune ressaisie</h3>
+											<p>La configuration de l'expérience est embarquée dans l'esquisse Arduino et relue directement par l'interface.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Des données faciles à exploiter</h3>
+											<p>Copie au format Python ou tableur, compatible avec Régressi et les principaux tableurs.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Une interface autonome</h3>
+											<p>Chart.js est intégré localement, sans service tiers ni dépendance à un serveur de mesures.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Des exemples prêts à l'emploi</h3>
+											<p>Circuit RC, célérité des ultrasons, loi de Mariotte, loi de Newton : des activités documentées et testées en classe.</p>
+										</div>
+									</div>
 
+									<h2>Pourquoi choisir Web-Sciences ?</h2>
+									<div class="accueil-atouts">
+										<div class="accueil-atout">
+											<h3>Gagnez du temps</h3>
+											<p>Vous décrivez votre expérience dans un formulaire ; l'interface et la configuration Arduino sont générées automatiquement. Plus besoin d'écrire une page web pour chaque montage.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Un outil cohérent de la configuration à l'analyse</h3>
+											<p>La même configuration sert à préparer l'expérience, à afficher les mesures et à produire les données à analyser. Le travail reste concentré sur la physique et la démarche expérimentale.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Pensé pour les enseignants et leurs élèves</h3>
+											<p>L'interface est légère, directe et utilisable en classe. Les exemples fournis sont documentés et testés avec des élèves.</p>
+										</div>
+										<div class="accueil-atout">
+											<h3>Ouvert et durable</h3>
+											<p>Le projet est distribué sous licence GPL 3.0. L'interface fonctionne localement et les fichiers générés restent utilisables sans dépendre d'une plateforme particulière.</p>
+										</div>
+									</div>
+
+									<div class="accueil-secondaire">
+										<h3>Le notebook, pour aller plus loin</h3>
+										<p>L'interface web est le point d'entrée pour mesurer. Lorsque vous souhaitez intégrer les acquisitions à une démarche complète d'exploitation, la même interface peut être utilisée dans un notebook Jupyter avec <code>web_sciences.py</code>. Les mesures restent exportables en Python ou au format tableur. L'ancienne API JavaScript <code>my_init</code> reste documentée pour les pages existantes.</p>
+									</div>
+
+									<div class="accueil-final">
+										<h2>Prêt à lancer votre première acquisition ?</h2>
+										<p>Choisissez votre point de départ : ouvrez directement l'interface si vous avez déjà une configuration, ou créez la vôtre en quelques minutes.</p>
+										<ul class="actions accueil-actions">
+											<li><a href="interface_web/" class="button primary large">Ouvrir l'interface de mesures</a></li>
+											<li><a href="cree_interface_mesure/" class="button large">Créer mon interface</a></li>
+										</ul>
+									</div>
 								</div>
 
 						</div>
