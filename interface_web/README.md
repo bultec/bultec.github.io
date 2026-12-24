@@ -6,6 +6,19 @@ d'une configuration, liaison série réelle avec Web Serial et configuration
 intégrée au démarrage. Elle ajoute la copie des données aux formats Python
 et tableur, y compris pour les graphes du mode `commande`.
 
+## Versions en ligne
+
+L'interface est publiée avec le site Web-Sciences à l'adresse
+[https://www.web-sciences.fr/interface_web/](https://www.web-sciences.fr/interface_web/).
+
+Le générateur de configuration est publié à l'adresse
+[https://www.web-sciences.fr/cree_interface_mesure/](https://www.web-sciences.fr/cree_interface_mesure/).
+
+Les deux dossiers sont copiés côte à côte à la racine du dépôt du site.
+Le lien **Créer une configuration…** du pied de page fonctionne donc aussi
+en ligne. Les chemins internes restent relatifs et Chart.js reste embarqué
+localement : l'interface ne dépend d'aucun appel réseau.
+
 ## Étape 1 : affichage de démonstration
 
 L'interface affiche :
@@ -361,7 +374,7 @@ l'interface : il fonctionne lorsque les deux dossiers sont côte à côte,
 en local comme sur un hébergement. Le lien est masqué lorsque la page est
 intégrée (notebook, configuration injectée) ou affichée dans une iframe.
 
-## Ouvrir l'interface
+## Ouvrir l'interface en local
 
 Ouvrir directement `index.html` dans un navigateur récent :
 
@@ -488,26 +501,23 @@ Chart.js 4.4.7 est distribué sous licence MIT. Le fichier
 
 ## Suite prévue
 
-L'interface devient le mode d'affichage de référence des configurations
-produites par `cree_interface_mesure`. Le générateur exporte la
-configuration (`.json` ou bloc `CONFIG_JSON` de l'esquisse `.ino`) ;
-l'utilisateur ouvre ensuite l'interface et charge ce fichier. La
+L'interface est désormais le mode d'affichage de référence des
+configurations produites par `cree_interface_mesure`. Le générateur
+exporte la configuration (`.json` ou bloc `CONFIG_JSON` de l'esquisse
+`.ino`) ; l'utilisateur ouvre ensuite l'interface et charge ce fichier. La
 génération de l'ancienne page HTML reste visible pendant la transition,
 sous l'étiquette « ancienne page ».
 
-1. **Mise en ligne.** Déployer l'interface dans un sous-dossier stable du
-   site, par exemple `https://web-sciences.fr/interface-mesures/`, avec
-   des chemins relatifs et sans appel réseau. Le même dossier reste
-   utilisable en local. La configuration au démarrage
-   (`window.INTERFACE_CONFIG`) est en place, et le notebook
-   `source/web_sciences.py` charge désormais la même interface avec une
-   configuration JSON. Capytale n'est pas visé : Web Serial y est bloqué.
-2. **Retrait de l'ancienne page.** Lorsque la parité sera assurée et la
+La configuration au démarrage (`window.INTERFACE_CONFIG`) et le notebook
+`source/web_sciences.py` utilisent la même interface avec une configuration
+JSON. Capytale n'est pas visé : Web Serial y est bloqué.
+
+1. **Retrait de l'ancienne page.** Lorsque la parité sera assurée et la
    transition terminée, supprimer `source/web_sciences_complet.html`,
    `js/modele-page.js`, `outils/encoder_modele.js` et la génération de
    `my_init`, dans la version web comme dans la version Python du
    générateur. Les pages HTML déjà générées restent autonomes.
-3. **Options complémentaires** à reprendre de l'ancienne page avant son
+2. **Options complémentaires** à reprendre de l'ancienne page avant son
    retrait, selon les besoins. La copie presse-papier, l'export tableur et
    la suppression du dernier point en mode `point` sont désormais
    disponibles dans l'interface.

@@ -41,6 +41,35 @@
 										<h1></h1>
 										<h1>Documentation</h1>
 									</header>	
+									<h2>Interface de mesures et générateur de configuration</h2>
+									<p>La nouvelle interface Web-Sciences affiche les mesures à partir
+									d'une configuration ou d'une esquisse Arduino générée par le
+									créateur d'interface. Elle remplace progressivement l'ancienne API
+									<code>my_init</code> décrite ci-dessous.</p>
+									<ul>
+										<li><a href="interface_web/"><strong>Interface de mesures</strong></a> :
+										<a href="https://www.web-sciences.fr/interface_web/">https://www.web-sciences.fr/interface_web/</a></li>
+										<li><a href="cree_interface_mesure/"><strong>Générateur de configuration</strong></a> :
+										<a href="https://www.web-sciences.fr/cree_interface_mesure/">https://www.web-sciences.fr/cree_interface_mesure/</a></li>
+									</ul>
+									<h3>Utilisation</h3>
+									<ol>
+										<li>Ouvrir le <a href="cree_interface_mesure/">générateur</a>, décrire
+										l'expérience, les commandes, les séries et les tuiles.</li>
+										<li>Cliquer sur <strong>Générer le fichier Arduino</strong> pour
+										produire l'esquisse <code>.ino</code> avec sa configuration intégrée,
+										ou sur <strong>Fichier → Enregistrer la configuration…</strong> pour
+										exporter un fichier <code>.json</code>.</li>
+										<li>Ouvrir l'<a href="interface_web/">interface de mesures</a>,
+										charger le fichier <code>.ino</code> ou <code>.json</code> avec
+										<strong>Charger un fichier…</strong>, puis cliquer sur
+										<strong>Connecter</strong> pour dialoguer avec la carte Arduino.</li>
+									</ol>
+									<p>Les fonctions de copie Python et tableur, les tuiles du mode
+									commande, les thèmes et la liaison Web Serial sont décrits dans le
+									README de l'interface.</p>
+									<p>La documentation ci-dessous décrit l'ancienne API JavaScript
+									<code>my_init</code> et reste disponible pour les pages existantes.</p>
 									<h2>I. Structure du Code JavaScript</h2>
 									<p>La bibliothèque JavaScript <em>web_sciences</em> permet de configurer une interface interactive pour des
 									expérimentations en physique-chimie et SVT. En définissant quelques variables, vous pouvez

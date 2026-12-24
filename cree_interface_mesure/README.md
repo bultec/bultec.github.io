@@ -22,7 +22,19 @@ et pour la liaison Web Serial. Le pied de page de `interface_web` contient
 un lien **Créer une configuration…** vers ce générateur ; il est masqué
 lorsque l'interface est intégrée dans une page du notebook.
 
-## Lancer l'interface
+## Versions en ligne
+
+Le générateur est publié avec le site Web-Sciences à l'adresse
+[https://www.web-sciences.fr/cree_interface_mesure/](https://www.web-sciences.fr/cree_interface_mesure/).
+
+L'interface d'affichage des mesures est publiée à l'adresse
+[https://www.web-sciences.fr/interface_web/](https://www.web-sciences.fr/interface_web/).
+
+Les deux dossiers sont copiés côte à côte à la racine du dépôt du site.
+Le lien **Créer une configuration…** du pied de page de l'interface vers
+ce générateur fonctionne donc aussi en ligne.
+
+## Lancer le générateur en local
 
 Ouvrir directement `index.html` dans un navigateur récent
 (Chrome, Edge, Firefox…). Aucune installation, aucun serveur et aucune
