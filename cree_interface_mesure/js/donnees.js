@@ -28,6 +28,21 @@ window.WebSciences = window.WebSciences || {};
     { code: "graphe", libelle: "Graphe" }
   ];
   WS.TYPE_TUILE_DEFAUT = "valeur";
+  WS.NATURES_TUILE = {
+    valeur: "nombre",
+    jauge: "nombre",
+    graphe: "nombre",
+    voyant: "voyant",
+    texte: "texte"
+  };
+  WS.LIBELLES_NATURE_TUILE = {
+    nombre: "numérique",
+    voyant: "voyant",
+    texte: "texte"
+  };
+  WS.natureTuile = function (type) {
+    return WS.NATURES_TUILE[type] || "nombre";
+  };
   WS.MOTIF_CLE = /^[A-Za-z0-9_]{1,8}$/;
   WS.INTERVALLE_MIN = 50;
   WS.INTERVALLE_MAX = 60000;
@@ -45,7 +60,10 @@ window.WebSciences = window.WebSciences || {};
     WS.CODE_PAR_LIBELLE[type.libelle] = type.code;
   });
 
-  WS.typeMesureParDefaut = function (pin) {
+  WS.typeMesureParDefaut = function (pin, typeTuile) {
+    if (WS.natureTuile(typeTuile) === "voyant") {
+      return "numerique";
+    }
     const texte = String(pin === undefined || pin === null ? "" : pin)
       .trim();
     if (!texte || texte.charAt(0) === "A") {
@@ -61,7 +79,7 @@ window.WebSciences = window.WebSciences || {};
         && Object.prototype.hasOwnProperty.call(WS.LIBELLES_TYPE, brut)) {
       return brut;
     }
-    return WS.typeMesureParDefaut(source.arduino_pin);
+    return WS.typeMesureParDefaut(source.arduino_pin, source.type);
   };
 
   WS.DESCRIPTIONS_MODE = {

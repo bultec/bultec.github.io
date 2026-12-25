@@ -262,9 +262,20 @@ sont disponibles :
 - `jauge` : nombre positionné entre `min` et `max`, avec une barre de
   progression ;
 - `voyant` : état coloré (`marche`, `arret`, `alerte`) et son libellé ;
+  la carte accepte les codes d'état `0` = arrêt, `1` = marche et
+  `2` = alerte, ainsi que les valeurs textuelles et numériques formatées
+  déjà publiées : `ETAT=marche`, `ETAT=arret`, `ETAT=alerte`,
+  `ETAT=0.000`, `ETAT=1.000` et `ETAT=2.000` ;
 - `texte` : chaîne libre, par exemple une couleur ou un message ;
 - `graphe` : nuage de points temporel, avec un point par valeur numérique
   reçue pour la clé.
+
+Une clé désigne une seule nature de données : numérique (`valeur`, `jauge`
+et `graphe`), `voyant` ou `texte`. Les tuiles numériques peuvent partager
+une clé entre elles, plusieurs voyants peuvent partager une clé d'état et
+plusieurs textes peuvent partager une clé texte ; mélanger les natures sur
+une même clé est refusé par les générateurs. Une tuile `texte` n'a ni voie
+physique `arduino_pin` ni `type_mesure`.
 
 Les tuiles et les commandes sont décrites par la configuration :
 
@@ -303,10 +314,14 @@ Les tuiles et les commandes sont décrites par la configuration :
   `duree`) : il décrit la lecture de la voie pour l'esquisse Arduino
   générée. L'interface d'affichage le conserve tel quel mais ne l'utilise
   pas ; sans ce champ, la carte choisit `tension` pour une voie vide ou
-  commençant par `A`, et `numerique` sinon.
-- `valeur` n'est qu'une valeur initiale de démonstration : les valeurs
-  reçues sont conservées séparément et ne réécrivent jamais la
-  configuration d'origine.
+  commençant par `A`, et `numerique` sinon, sauf pour un `voyant` avec voie
+  qui privilégie `numerique`. Un `texte` n'accepte ni voie ni type de
+  mesure.
+- `valeur` est la valeur initiale affichée avant toute réception : les
+  valeurs reçues sont conservées séparément et ne réécrivent jamais la
+  configuration d'origine. Dans les générateurs, elle est saisissable pour
+  `valeur`, `jauge`, `voyant` et `texte` ; pour `graphe`, le champ est masqué
+  mais une éventuelle valeur importée est conservée.
 - `min` et `max` ne concernent que `jauge` (défaut `0` et `100`) ;
   `points_max` ne concerne que `graphe` (10 à 5000, défaut `300`) ;
   `precision` est facultative (0 à 10, sinon celle de la configuration).

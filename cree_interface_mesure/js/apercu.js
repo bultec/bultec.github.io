@@ -210,6 +210,19 @@ window.WebSciences = window.WebSciences || {};
     return defaut;
   }
 
+  function natureTuile(type) {
+    if (typeof WS.natureTuile === "function") {
+      return WS.natureTuile(type);
+    }
+    if (type === "voyant") {
+      return "voyant";
+    }
+    if (type === "texte") {
+      return "texte";
+    }
+    return "nombre";
+  }
+
   function typeMesureTuile(tuile, pin) {
     const brut = (tuile && tuile.type_mesure !== undefined
       && tuile.type_mesure !== null)
@@ -219,7 +232,10 @@ window.WebSciences = window.WebSciences || {};
       return brut;
     }
     if (typeof WS.typeMesureParDefaut === "function") {
-      return WS.typeMesureParDefaut(pin);
+      return WS.typeMesureParDefaut(pin, tuile && tuile.type);
+    }
+    if (natureTuile(tuile && tuile.type) === "voyant") {
+      return "numerique";
     }
     const texte = String(pin === undefined || pin === null ? "" : pin).trim();
     if (!texte || texte.charAt(0) === "A") {
@@ -253,12 +269,16 @@ window.WebSciences = window.WebSciences || {};
           : tuile.arduino_pin
       ).trim();
       const pinValide = /^[A-Za-z0-9_]+$/.test(pin) ? pin : "";
+      const nature = natureTuile(
+        WS.LIBELLES_TUILE[tuile.type] ? tuile.type : WS.TYPE_TUILE_DEFAUT
+      );
       let definition = parCle[cle];
       if (!definition) {
         definition = {
           cle: cle,
           pin: "",
           type: typeMesureTuile(tuile, ""),
+          nature: nature,
           titre: String(tuile.titre === undefined || tuile.titre === null
             ? "" : tuile.titre).trim() || cle,
           unite: String(tuile.unite === undefined || tuile.unite === null
@@ -267,7 +287,8 @@ window.WebSciences = window.WebSciences || {};
         parCle[cle] = definition;
         definitions.push(definition);
       }
-      if (pinValide && !definition.pin) {
+      if (definition.nature !== "texte"
+          && pinValide && !definition.pin) {
         definition.pin = pinValide;
         definition.type = typeMesureTuile(tuile, pinValide);
       }
@@ -331,6 +352,19 @@ window.WebSciences = window.WebSciences || {};
     return defaut;
   }
 
+  function commentairesDisponibles(autres, cle) {
+    const defaut = [];
+    if (autres.length) {
+      defaut.push(
+        "  // Mesures disponibles : "
+        + autres.map(function (autre) { return "mesure_" + autre; }).join(", ")
+      );
+    } else {
+      defaut.push("  // Aucune autre mesure n'est disponible.");
+    }
+    return defaut;
+  }
+
   function corpsCalcul(zones, nom, cle, disponibles) {
     if (zones && Object.prototype.hasOwnProperty.call(zones, nom)) {
       const texte = String(zones[nom]);
@@ -342,20 +376,38 @@ window.WebSciences = window.WebSciences || {};
     const autres = (disponibles || []).filter(function (autre) {
       return autre !== cle;
     });
-    const defaut = [];
-    if (autres.length) {
-      defaut.push(
-        "  // Mesures disponibles : "
-        + autres.map(function (autre) { return "mesure_" + autre; }).join(", ")
-      );
-    } else {
-      defaut.push("  // Aucune autre mesure n'est disponible.");
-    }
+    const defaut = commentairesDisponibles(autres, cle);
     defaut.push(
       "  // TODO : calculer la valeur à publier pour la clé " + cle + ".",
       "  // Tant que le résultat vaut NAN, cette clé n'est pas publiée.",
       "  return NAN;"
     );
+    return defaut;
+  }
+
+  function corpsCalculTexte(zones, nom, cle, disponibles) {
+    const autres = (disponibles || []).filter(function (autre) {
+      return autre !== cle;
+    });
+    const defaut = commentairesDisponibles(autres, cle);
+    defaut.push(
+      "  // TODO : retourner le texte à publier pour la clé " + cle + ".",
+      '  return "";'
+    );
+    if (zones && Object.prototype.hasOwnProperty.call(zones, nom)) {
+      const texte = String(zones[nom]);
+      if (texte.trim()) {
+        const nettoye = texte
+          .replace(/\/\*[\s\S]*?\*\//g, " ")
+          .replace(/\/\/[^\n]*/g, "")
+          .trim();
+        if (/^return\s+NAN\s*;\s*$/.test(nettoye)) {
+          return defaut;
+        }
+        return texte.replace(/\n+$/, "").split("\n");
+      }
+      return [];
+    }
     return defaut;
   }
 
@@ -620,7 +672,11 @@ window.WebSciences = window.WebSciences || {};
     }
     lignes.push("// --- mesures du cycle courant ---");
     definitions.forEach(function (definition) {
-      lignes.push("float mesure_" + definition.cle + " = NAN;");
+      if (definition.nature === "texte") {
+        lignes.push('String mesure_' + definition.cle + ' = "";');
+      } else {
+        lignes.push("float mesure_" + definition.cle + " = NAN;");
+      }
     });
     lignes.push(
       "",
@@ -705,14 +761,32 @@ window.WebSciences = window.WebSciences || {};
       lignes.push("// --- calcul des tuiles sans broche ---");
       calculees.forEach(function (definition) {
         const nom = "calculer_" + definition.cle;
-        lignes.push("float " + nom + "() {");
+        const texte = definition.nature === "texte";
+        lignes.push((texte ? "String " : "float ") + nom + "() {");
         lignes.push.apply(lignes, zone(
           nom,
-          corpsCalcul(zones, nom, definition.cle, cles),
+          texte
+            ? corpsCalculTexte(zones, nom, definition.cle, cles)
+            : corpsCalcul(zones, nom, definition.cle, cles),
           "  "
         ));
         lignes.push("}", "");
       });
+    }
+
+    if (definitions.some(function (definition) {
+      return definition.nature === "texte";
+    })) {
+      lignes.push(
+        "void publier_texte(const char *cle, String valeur) {",
+        "  valeur.replace('\\r', ' ');",
+        "  valeur.replace('\\n', ' ');",
+        "  Serial.print(cle);",
+        '  Serial.print("=");',
+        "  Serial.println(valeur);",
+        "}",
+        ""
+      );
     }
 
     lignes.push(
@@ -731,10 +805,35 @@ window.WebSciences = window.WebSciences || {};
     });
     lignes.push("}", "", "void publier_mesures() {");
     definitions.forEach(function (definition) {
+      const mesure = "mesure_" + definition.cle;
+      if (definition.nature === "texte") {
+        lignes.push(
+          "  publier_texte(" + cppChaine(definition.cle)
+          + ", " + mesure + ");"
+        );
+        return;
+      }
+      if (definition.nature === "voyant") {
+        lignes.push(
+          "  if (isfinite(" + mesure + ")) {",
+          "    Serial.print(" + cppChaine(definition.cle + "=") + ");",
+          "    if (fabs(" + mesure + ") < 0.0005) {",
+          '      Serial.println("arret");',
+          "    } else if (fabs(" + mesure + " - 1.0) < 0.0005) {",
+          '      Serial.println("marche");',
+          "    } else if (fabs(" + mesure + " - 2.0) < 0.0005) {",
+          '      Serial.println("alerte");',
+          "    } else {",
+          "      Serial.println(" + mesure + ", 3);",
+          "    }",
+          "  }"
+        );
+        return;
+      }
       lignes.push(
-        "  if (isfinite(mesure_" + definition.cle + ")) {",
+        "  if (isfinite(" + mesure + ")) {",
         "    Serial.print(" + cppChaine(definition.cle + "=") + ");",
-        "    Serial.println(mesure_" + definition.cle + ", 3);",
+        "    Serial.println(" + mesure + ", 3);",
         "  }"
       );
     });

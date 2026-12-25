@@ -502,14 +502,61 @@
     selecteur.value = WS.LIBELLES_TYPE[valeur] ? valeur : "";
   }
 
-  function majChampsJaugeTuile(element) {
+  function majChampsTuile(element, changementType, chargement) {
     const type = element.selectType.value;
+    const nature = WS.natureTuile(type);
     const jauge = type === "jauge";
+    const graphe = type === "graphe";
+    const texte = nature === "texte";
+    const voyant = nature === "voyant";
+    const voie = element.entreeVoie.value.trim();
+
     [element.entreeMin, element.entreeMax].forEach(function (champ) {
       champ.hidden = !jauge;
       champ.disabled = !jauge;
     });
-    if (type === "graphe"
+
+    if (element.entreeValeur) {
+      element.entreeValeur.hidden = graphe;
+      element.entreeValeur.disabled = graphe;
+    }
+
+    if (texte) {
+      if (changementType && !chargement) {
+        element.entreeVoie.value = "";
+        element.selectMesure.value = "";
+      }
+      element.entreeVoie.disabled = true;
+      element.selectMesure.disabled = true;
+    } else {
+      element.entreeVoie.disabled = false;
+      if (voyant) {
+        if (!voie) {
+          if (!chargement) {
+            element.selectMesure.value = "";
+          }
+        } else if (!element.selectMesure.value && !chargement) {
+          element.selectMesure.value = "numerique";
+        }
+        element.selectMesure.disabled = !voie;
+      } else {
+        element.selectMesure.disabled = false;
+      }
+    }
+
+    if (element.entreeValeur) {
+      if (graphe) {
+        element.entreeValeur.placeholder = "";
+      } else if (voyant) {
+        element.entreeValeur.placeholder = "marche, arret ou alerte";
+      } else if (texte) {
+        element.entreeValeur.placeholder = "Message initial";
+      } else {
+        element.entreeValeur.placeholder = "Valeur initiale";
+      }
+    }
+
+    if (graphe
         && (element.pointsMax === undefined || element.pointsMax === null
           || element.pointsMax === "")) {
       element.pointsMax = 300;
@@ -577,6 +624,13 @@
     entreeMax.className = "champ-jauge";
     entreeMax.inputMode = "decimal";
 
+    const aValeur = Object.prototype.hasOwnProperty.call(source, "valeur");
+    const entreeValeur = creerEntree(
+      aValeur ? texteChamp(source.valeur, "") : "",
+      "Valeur initiale de la tuile"
+    );
+    entreeValeur.className = "champ-valeur-initiale";
+
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "btn btn-supprimer";
@@ -594,9 +648,9 @@
       selectMesure: selectMesure,
       entreeMin: entreeMin,
       entreeMax: entreeMax,
-      valeur: Object.prototype.hasOwnProperty.call(source, "valeur")
-        ? copierValeur(source.valeur)
-        : undefined,
+      entreeValeur: entreeValeur,
+      valeur: aValeur ? copierValeur(source.valeur) : undefined,
+      aValeur: aValeur,
       precision: Object.prototype.hasOwnProperty.call(source, "precision")
         ? copierValeur(source.precision)
         : undefined,
@@ -607,8 +661,12 @@
 
     selectType.addEventListener("change", function () {
       entreeTitre.placeholder = WS.LIBELLES_TUILE[selectType.value];
-      majChampsJaugeTuile(element);
+      majChampsTuile(element, true);
       planifierApercu();
+    });
+
+    entreeVoie.addEventListener("input", function () {
+      majChampsTuile(element, false);
     });
 
     bouton.addEventListener("click", function () {
@@ -625,11 +683,12 @@
       selectMesure,
       entreeMin,
       entreeMax,
+      entreeValeur,
       bouton
     );
     tuilesLignes.append(ligne);
     tuiles.push(element);
-    majChampsJaugeTuile(element);
+    majChampsTuile(element, false, true);
 
     actualiserListeVide(
       tuilesLignes,
@@ -1265,6 +1324,12 @@
         const type = String(tuile.type || "");
         const titre = String(tuile.titre || "").trim()
           || WS.LIBELLES_TUILE[type] || id;
+        if (!types[type]) {
+          throw new Error(
+            "Le type de la tuile « " + titre + " » est inconnu."
+          );
+        }
+        const nature = WS.natureTuile(type);
         const cle = String(tuile.cle || "").trim();
         if (!cle) {
           throw new Error("Renseigne la clé de la tuile « " + titre + " ».");
@@ -1280,41 +1345,67 @@
             ? ""
             : tuile.arduino_pin
         ).trim();
+        const texteTypeMesure = String(
+          tuile.type_mesure === undefined || tuile.type_mesure === null
+            ? ""
+            : tuile.type_mesure
+        ).trim();
+        if (nature === "texte") {
+          if (pin) {
+            throw new Error(
+              "La tuile texte « " + titre + " » ne peut pas avoir de voie "
+              + "physique."
+            );
+          }
+          if (texteTypeMesure) {
+            throw new Error(
+              "La tuile texte « " + titre + " » ne peut pas avoir de type "
+              + "de mesure."
+            );
+          }
+        }
         if (pin && !pinValide.test(pin)) {
           throw new Error(
             "La voie « " + pin + " » de la tuile « " + titre + " » est "
             + "invalide : lettres, chiffres ou soulignés uniquement."
           );
         }
-        const texteTypeMesure = String(
-          tuile.type_mesure === undefined || tuile.type_mesure === null
-            ? ""
-            : tuile.type_mesure
-        ).trim();
         if (texteTypeMesure && !WS.LIBELLES_TYPE[texteTypeMesure]) {
           throw new Error(
             "Le type de mesure de la tuile « " + titre + " » est inconnu."
           );
         }
+
+        const cleConnue = clesUtilisees[cle];
+        if (cleConnue && cleConnue.nature !== nature) {
+          throw new Error(
+            "La clé « " + cle + " » est partagée entre des tuiles de "
+            + "natures différentes (numérique, voyant ou texte)."
+          );
+        }
+        if (!cleConnue) {
+          clesUtilisees[cle] = { nature: nature, pin: null, type: null };
+        }
         if (pin) {
           const typeEffectif = texteTypeMesure
-            || WS.typeMesureParDefaut(pin);
-          const cleConnue = clesUtilisees[cle];
-          if (cleConnue) {
-            if (cleConnue.pin !== pin) {
+            || WS.typeMesureParDefaut(pin, type);
+          const entreeCle = clesUtilisees[cle];
+          if (entreeCle.pin !== null) {
+            if (entreeCle.pin !== pin) {
               throw new Error(
                 "La clé « " + cle + " » est associée à plusieurs voies "
                 + "différentes."
               );
             }
-            if (cleConnue.type !== typeEffectif) {
+            if (entreeCle.type !== typeEffectif) {
               throw new Error(
                 "La clé « " + cle + " » est associée à plusieurs types "
                 + "de mesure différents."
               );
             }
           } else {
-            clesUtilisees[cle] = { pin: pin, type: typeEffectif };
+            entreeCle.pin = pin;
+            entreeCle.type = typeEffectif;
           }
           const voieConnue = voiesUtilisees[pin];
           if (voieConnue && voieConnue.type !== typeEffectif) {
@@ -1326,11 +1417,6 @@
           if (!voieConnue) {
             voiesUtilisees[pin] = { cle: cle, type: typeEffectif };
           }
-        }
-        if (!types[type]) {
-          throw new Error(
-            "Le type de la tuile « " + titre + " » est inconnu."
-          );
         }
         if (type === "jauge") {
           const min = nombreDepuisTexte(tuile.min);
@@ -1511,8 +1597,15 @@
         if (element.selectMesure.value) {
           tuile.type_mesure = element.selectMesure.value;
         }
-        if (element.valeur !== undefined) {
-          tuile.valeur = copierValeur(element.valeur);
+        if (type === "graphe") {
+          if (element.valeur !== undefined) {
+            tuile.valeur = copierValeur(element.valeur);
+          }
+        } else if (element.entreeValeur) {
+          const valeurInitiale = element.entreeValeur.value.trim();
+          if (valeurInitiale !== "") {
+            tuile.valeur = valeurInitiale;
+          }
         }
         if (type === "jauge") {
           tuile.min = valeurNumerique(element.entreeMin.value);
@@ -1822,6 +1915,44 @@
     return true;
   }
 
+  function corpsCalculNumeriqueParDefaut(texte) {
+    const nettoye = String(texte === undefined || texte === null ? "" : texte)
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/\/\/[^\n]*/g, "")
+      .trim();
+    return /^return\s+NAN\s*;\s*$/.test(nettoye);
+  }
+
+  function tuilesTexteRetourPersonnalise(etat, contenu, zones) {
+    const cles = [];
+    (Array.isArray(etat.tuiles) ? etat.tuiles : []).forEach(function (tuile) {
+      if (!tuile || typeof tuile !== "object" || Array.isArray(tuile)) {
+        return;
+      }
+      if (WS.natureTuile(tuile.type) !== "texte") {
+        return;
+      }
+      const cle = String(tuile.cle || "").trim();
+      if (!cle || !/^[A-Za-z0-9_]+$/.test(cle)) {
+        return;
+      }
+      const nom = "calculer_" + cle;
+      const fonctionNumerique = new RegExp(
+        "\\bfloat\\s+" + nom + "\\s*\\("
+      );
+      if (!fonctionNumerique.test(contenu)) {
+        return;
+      }
+      const corps = zones && Object.prototype.hasOwnProperty.call(zones, nom)
+        ? String(zones[nom])
+        : "";
+      if (corps.trim() && !corpsCalculNumeriqueParDefaut(corps)) {
+        cles.push(cle);
+      }
+    });
+    return cles;
+  }
+
   async function importerEsquisse(fichier) {
     const contenu = await fichier.text();
     const etat = WS.extraireConfigEsquisse(contenu);
@@ -1846,6 +1977,9 @@
 
     const zones = WS.extraireZonesUtilisateur(contenu);
     WS.synchroniserEtatEsquisse(etat, contenu, zones);
+    const retoursPersonnalises = tuilesTexteRetourPersonnalise(
+      etat, contenu, zones
+    );
     if (!confirmerRemplacement()) {
       return false;
     }
@@ -1866,6 +2000,17 @@
       definirStatut("Esquisse chargée : " + fichier.name);
     }
     afficherToast("Esquisse chargée.");
+    if (retoursPersonnalises.length) {
+      afficherErreur(
+        "Type de retour modifié",
+        "La ou les tuiles texte suivantes utilisaient une fonction "
+        + "calculer_*() numérique : "
+        + retoursPersonnalises.map(function (cle) {
+          return "calculer_" + cle;
+        }).join(", ") + ".\n\nLe type de retour devient String : "
+        + "vérifie le code conservé avant de générer l'esquisse."
+      );
+    }
     return true;
   }
 

@@ -575,13 +575,19 @@ window.WebSciences = window.WebSciences || {};
       if (!cle) {
         return;
       }
+      if (WS.natureTuile(tuile.type) === "texte") {
+        delete tuile.arduino_pin;
+        delete tuile.type_mesure;
+        return;
+      }
       const lecture = infererLecture(zones["lire_" + cle] || "");
       if (lecture.type !== null) {
         tuile.type_mesure = lecture.type;
       }
       const pinConstante = valeurConstante(source, "PIN_" + cle);
       const fonctionCalcul = new RegExp(
-        "\\bfloat\\s+calculer_" + cle.replace(/[^A-Za-z0-9_]/g, "") + "\\s*\\("
+        "\\b(?:float|String)\\s+calculer_"
+        + cle.replace(/[^A-Za-z0-9_]/g, "") + "\\s*\\("
       ).test(source);
       if (fonctionCalcul) {
         delete tuile.arduino_pin;

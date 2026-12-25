@@ -1095,6 +1095,18 @@
     if (["alerte", "erreur", "defaut", "défaut"].indexOf(brut) !== -1) {
       return { code: "alerte", libelle: "Alerte" };
     }
+    /* Les esquisses publient parfois des nombres formatés (0.000, 1.000)
+       ou des codes d'état 0 = arrêt, 1 = marche, 2 = alerte. */
+    const nombre = nombreSerie(brut);
+    if (nombre === 0) {
+      return { code: "arret", libelle: "Arrêt" };
+    }
+    if (nombre === 1) {
+      return { code: "marche", libelle: "Marche" };
+    }
+    if (nombre === 2) {
+      return { code: "alerte", libelle: "Alerte" };
+    }
     return { code: "inconnu", libelle: String(valeur).trim() };
   }
 

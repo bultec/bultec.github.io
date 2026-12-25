@@ -121,13 +121,21 @@ transition.
 - **Axes** : grandeur et unité de X et Y, copie de la première série sur Y.
 - **Tuiles** : onglet désactivé hors mode commande, lignes
   clé, type, titre, grandeur, unité, voie, **mesure**, minimum et maximum
-  (jauge), ajout et suppression. Chaque tuile est enregistrée dans la
-  configuration JSON et dans le bloc `CONFIG_JSON` de l'esquisse pour que
-  `source/interface_web` l'affiche. Les types d'affichage sont `valeur`,
-  `jauge`, `voyant`, `texte` et `graphe`. La colonne **Mesure** choisit le
-  mode de lecture de la voie : `Auto` (défaut), `tension`, `brut`,
-  `numerique` ou `duree`. `Auto` retient `tension` lorsque la voie est
-  vide ou commence par `A`, et `numerique` sinon. Ce choix n'a d'effet que
+  (jauge), **valeur initiale**, ajout et suppression. Chaque tuile est
+  enregistrée dans la configuration JSON et dans le bloc `CONFIG_JSON` de
+  l'esquisse pour que `source/interface_web` l'affiche. Les types
+  d'affichage sont `valeur`, `jauge`, `voyant`, `texte` et `graphe`. La
+  colonne **Valeur initiale** est éditable pour `valeur`, `jauge`, `voyant`
+  et `texte` ; elle est masquée pour `graphe`, tout en conservant une
+  éventuelle valeur importée. La colonne **Mesure** choisit le mode de
+  lecture de la voie : `Auto` (défaut), `tension`, `brut`, `numerique` ou
+  `duree`. `Auto` retient `tension` lorsque la voie est vide ou commence
+  par `A`, et `numerique` sinon ; pour un `voyant`, `Auto` privilégie
+  `numerique` lorsqu'une voie est renseignée. Au changement de type, une
+  tuile passée en `texte` vide et désactive sa voie et sa mesure ; un
+  `voyant` sans voie désactive la mesure, et un `voyant` avec voie choisit
+  `numerique` si la mesure était sur `Auto`. Les champs désactivés ou
+  masqués conservent l'alignement des colonnes. Ce choix n'a d'effet que
   sur l'esquisse Arduino ; l'affichage des tuiles l'ignore.
 - **Arduino** : nom de l'esquisse, tension de référence, ADC,
   broches et types des séries, abscisse envoyée par Arduino, acquisition
@@ -165,10 +173,12 @@ La génération applique les mêmes validations que la version Python :
   clé requise et conforme à `[A-Za-z0-9_]{1,8}`, type connu, `min < max`
   pour une jauge, `points_max` entre 10 et 5000 pour un graphe, précision
   entre 0 et 10 ; un mode commande sans tuile reste accepté ;
-- type de mesure d'une tuile : valeur connue (`tension`, `brut`,
-  `numerique`, `duree`) ou vide pour le choix automatique ; une même clé
-  ne peut pas désigner plusieurs voies ni plusieurs types de mesure, et
-  une même voie ne peut pas être lue avec plusieurs types ;
+- nature des tuiles : `valeur`, `jauge` et `graphe` sont numériques,
+  `voyant` désigne un état et `texte` une chaîne. Une même clé ne peut pas
+  mélanger ces natures (les tuiles numériques peuvent partager une clé
+  entre elles, plusieurs voyants une clé d'état, plusieurs textes une clé
+  texte). Une tuile `texte` ne peut avoir ni voie physique `arduino_pin` ni
+  `type_mesure` : cette configuration est refusée ;
 - en mode commande avec au moins une tuile ou une commande paramétrée : le
   code `stop` est réservé à l'arrêt et les codes de commande doivent être
   uniques ;
@@ -280,26 +290,44 @@ Selon le navigateur, l'écriture se fait de deux façons :
   il envoie par défaut `OK`, puis reste modifiable pour ajouter l'action
   matérielle.
 - En mode commande avec au moins une tuile ou une commande paramétrée,
-  l'esquisse est construite à partir de celles-ci. Chaque tuile portant une voie définit une fonction
-  `lire_<cle>()` (zone utilisateur) et une variable `mesure_<cle>`. Par
-  défaut, la fonction affecte `mesure_<cle>` puis la renvoie
-  (`mesure_<cle> = ...; return mesure_<cle>;`). La première tuile d'une voie
-  est lue ; les tuiles ou clés partageant cette voie réutilisent la mesure
+  l'esquisse est construite à partir de celles-ci. Chaque tuile numérique ou
+  `voyant` portant une voie définit une fonction `lire_<cle>()` (zone
+  utilisateur) et une variable `float mesure_<cle> = NAN;`. Par défaut, la
+  fonction affecte `mesure_<cle>` puis la renvoie
+  (`mesure_<cle> = ...; return mesure_<cle>;`). Pour un `voyant` avec voie,
+  le type de mesure par défaut est `numerique` ; les fonctions restent
+  numériques (`float lire_*()` / `calculer_*()`) et les zones utilisateur
+  sont conservées. La première tuile d'une voie est lue ; les tuiles ou clés
+  partageant cette voie réutilisent la mesure
   (`return mesure_<proprietaire>;`), donc chaque voie physique n'est lue
-  qu'une fois par cycle. Une tuile sans voie définit une fonction
-  `calculer_<cle>()` dont la zone utilisateur renvoie `NAN` par défaut : la
-  clé n'est pas publiée tant que le calcul n'est pas écrit. Le commentaire
-  de la zone liste les `mesure_<cle>` disponibles. Plusieurs tuiles
-  partageant une clé ne produisent qu'une fonction et qu'une ligne de
-  publication.
+  qu'une fois par cycle. Une tuile numérique ou `voyant` sans voie définit
+  une fonction `float calculer_<cle>()` dont la zone utilisateur renvoie
+  `NAN` par défaut : la clé n'est pas publiée tant que le calcul n'est pas
+  écrit. Le commentaire de la zone liste les `mesure_<cle>` disponibles.
+  Plusieurs tuiles partageant une clé ne produisent qu'une fonction et
+  qu'une ligne de publication.
+- Une tuile `texte` ne porte jamais de voie : elle déclare
+  `String mesure_<cle> = "";` et une fonction `String calculer_<cle>()`
+  (zone utilisateur) qui renvoie `""` par défaut. Sa publication appelle
+  `publier_texte(cle, valeur)` sans test `isfinite` ; ce helper remplace les
+  retours ligne par des espaces avant d'envoyer `CLÉ=texte`. Les clés texte
+  ne génèrent ni `PIN_<cle>` ni `lire_<cle>()`.
+- Lors d'une reprise d'esquisse, une ancienne tuile texte dont la fonction
+  `calculer_<cle>()` était numérique (`float`) est migrée : si son corps est
+  resté le modèle `return NAN;`, il est remplacé par le modèle `String`
+  (`return "";`) ; si le corps a été personnalisé, il est conservé et un
+  avertissement signale que le type de retour devient `String`.
 - Le cycle de mesure est alors non bloquant : la commande est détectée par
   un silence de 100 ms après le dernier caractère, sans fin de ligne. Après
   l'action, l'esquisse acquiert toutes les tuiles, publie les valeurs
-  finies sous la forme `CLÉ=valeur` (point décimal, trois décimales) et
-  termine une commande `unique` par `end`. Une commande périodique répète
-  l'acquisition et la publication à intervalle régulier, sans `end` entre
-  les cycles ; `stop` arrête la répétition, appelle `arreter_mesure()`
-  (zone utilisateur) puis publie `end`.
+  numériques finies sous la forme `CLÉ=valeur` (point décimal, trois
+  décimales), les voyants sous la forme `0`/`1`/`2` traduite en
+  `arret`/`marche`/`alerte` (les autres nombres restant au format décimal) et
+  les textes sous la forme `CLÉ=texte`, puis termine une commande `unique`
+  par `end`. Une commande périodique répète l'acquisition et la publication
+  à intervalle régulier, sans `end` entre les cycles ; `stop` arrête la
+  répétition, appelle `arreter_mesure()` (zone utilisateur) puis publie
+  `end`.
 - Les zones `lire_<cle>`, `calculer_<cle>` et `arreter_mesure` sont
   conservées au rechargement. Une zone de lecture restée au défaut voit sa
   broche remplacée par la constante `PIN_<cle>` ; un corps personnalisé
