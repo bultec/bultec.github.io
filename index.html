@@ -13,8 +13,8 @@
 		<style>
 			.accueil-hero h1 {
 				margin-bottom: 0.45em;
-				max-width: 16em;
-				font-size: 2.5em;
+				max-width: 24em;
+				font-size: 3em;
 			}
 			.accueil-chapo {
 				font-size: 1.2em;
@@ -156,9 +156,57 @@
 			.accueil-final .accueil-actions {
 				margin-bottom: 0;
 			}
+			.accueil-video {
+				display: grid;
+				grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+				gap: 1.5em 1.75em;
+				align-items: center;
+				margin: 1.25em 0 2.5em;
+				padding: 1.45em 1.5em;
+				border: 1px solid #d8e2f3;
+				border-radius: 0.6em;
+				background: linear-gradient(135deg, #eef4ff, #f7f9fc);
+			}
+			.accueil-video h3 {
+				margin: 0 0 0.5em;
+				font-size: 1.15em;
+				line-height: 1.4;
+			}
+			.accueil-video p {
+				margin: 0 0 0.9em;
+				font-size: 0.95em;
+				line-height: 1.65;
+			}
+			.accueil-video .accueil-actions {
+				margin-bottom: 0;
+			}
+			.accueil-video figure {
+				margin: 0;
+			}
+			.accueil-video figure img {
+				display: block;
+				width: 100%;
+				height: auto;
+				border: 1px solid #dce2eb;
+				border-radius: 0.5em;
+				box-shadow: 0 0.9em 1.8em rgba(28, 46, 78, 0.12);
+			}
+			.accueil-video figcaption {
+				margin-top: 0.55em;
+				color: #65707d;
+				font-size: 0.78em;
+				text-align: center;
+			}
 			@media screen and (max-width: 980px) {
 				.accueil-etapes {
 					grid-template-columns: 1fr;
+				}
+				.accueil-video {
+					grid-template-columns: 1fr;
+				}
+				.accueil-video figure {
+					max-width: 30em;
+					margin: 0 auto;
 				}
 			}
 			@media screen and (max-width: 736px) {
@@ -173,6 +221,9 @@
 				}
 				.accueil-final {
 					padding: 1.35em;
+				}
+				.accueil-video {
+					padding: 1.2em 1.1em;
 				}
 			}
 		</style>
@@ -190,10 +241,12 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
@@ -231,7 +284,7 @@
 										<div class="accueil-etape">
 											<span class="accueil-numero">2</span>
 											<h3>Générez l'esquisse Arduino</h3>
-											<p>Le générateur produit une esquisse <code>.ino</code> avec sa configuration intégrée, prête à être téléversée avec l'IDE Arduino. Quelques lignes de code sont ensuite à ajouter dans le fichier <code>.ino</code> (entre 5 et 10 selon les cas) pour adapter l'esquisse à votre montage. Vous pouvez aussi exporter la configuration en JSON.</p>
+											<p>Le générateur produit une esquisse <code>.ino</code> avec sa configuration intégrée, prête à être téléversée depuis l’IDE Arduino (seulement quelques lignes de code à ajouter). La configuration peut également être exportée au format JSON.</p>
 										</div>
 										<div class="accueil-etape">
 											<span class="accueil-numero">3</span>
@@ -283,9 +336,25 @@
 											<p>L'interface est légère, directe et utilisable en classe. Les exemples fournis sont documentés et testés avec des élèves.</p>
 										</div>
 										<div class="accueil-atout">
-											<h3>Ouvert et durable</h3>
-											<p>Le projet est distribué sous licence GPL 3.0. L'interface fonctionne localement et les fichiers générés restent utilisables sans dépendre d'une plateforme particulière.</p>
+											<h3>Gratuit et durable</h3>
+											<p>Le projet est mis à disposition gratuitement sous <a href="licence.html">licence propriétaire gratuite</a>. L'interface fonctionne localement et les fichiers générés restent utilisables sans dépendre d'une plateforme particulière.</p>
 										</div>
+									</div>
+
+									<h2>Web-Sciences en vidéo</h2>
+									<div class="accueil-video">
+										<div>
+											<h3>Tutos vidéo avec Claire Moreau et Gaston Octet</h3>
+											<p>Deux enseignants du lycée fictif Judas Bricaud présentent la prise en main de Web-Sciences en vidéos courtes : créer une interface, générer l'esquisse Arduino, connecter la carte, mesurer et exporter les résultats.</p>
+											<ul class="actions accueil-actions">
+												<li><a href="tutos.html" class="button primary large">Voir les tutos vidéo</a></li>
+												<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences" class="button large">Chaîne YouTube</a></li>
+											</ul>
+										</div>
+										<figure>
+											<img src="images/promotion/web/claire_et_gaston.webp" width="900" height="900" loading="lazy" alt="Claire Moreau et Gaston Octet, les deux personnages fictifs des tutos vidéo Web-Sciences." />
+											<figcaption>Claire Moreau et Gaston Octet, lycée fictif Judas Bricaud.</figcaption>
+										</figure>
 									</div>
 
 									<div class="accueil-secondaire">
@@ -326,6 +395,7 @@
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -375,13 +445,13 @@
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
 		
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>

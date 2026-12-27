@@ -1,19 +1,16 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="fr">
 	<head>
-		<title>Web Sciences - Mesures Arduino</title>
+		<title>Web Sciences - Documentation</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="Robots" content="all">
 		<meta name="author" content="Philippe Campion">
-		<meta name="description" content="Documentation de mesures Arduino à l'aide du script web_sciences.py">
+		<meta name="description" content="Documentation de l'interface de mesures Arduino Web-Sciences : créateur d'interface, esquisse Arduino, Web Serial, tuiles, protocole série et configuration JSON.">
 		<meta name="keywords" content="physique,chimie,lyc&eacute;e,lycee,Arduino,interface,mesure,mesures,laboratoire,labo,web_sciences.py,
 		web-sciences,duinolabo,&eacute;ducation,bac,lyc&eacute;e,enseignement,spécialité,premi&egrave;re,terminale,scientifique">
-		<link rel="stylesheet" href="assets/css/code.css">
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<link href="assets/css/webardu.css" rel="stylesheet"/>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<link rel="stylesheet" href="assets/css/documentation.css" />
 	</head>
 	<body class="is-preload">
 
@@ -28,550 +25,837 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
 							<!-- Content -->
-								<div>							
-									<header class="main">
-										<h1></h1>
+								<div class="doc">
+									<header class="main doc-hero">
+										<p class="doc-kicker">Guide utilisateur</p>
 										<h1>Documentation</h1>
-									</header>	
-									<h2>Interface de mesures et générateur de configuration</h2>
-									<p>La nouvelle interface Web-Sciences affiche les mesures à partir
-									d'une configuration ou d'une esquisse Arduino générée par le
-									créateur d'interface. Elle remplace progressivement l'ancienne API
-									<code>my_init</code> décrite ci-dessous.</p>
-									<ul>
-										<li><a href="interface_web/"><strong>Interface de mesures</strong></a> :
-										<a href="https://www.web-sciences.fr/interface_web/">https://www.web-sciences.fr/interface_web/</a></li>
-										<li><a href="cree_interface_mesure/"><strong>Générateur de configuration</strong></a> :
-										<a href="https://www.web-sciences.fr/cree_interface_mesure/">https://www.web-sciences.fr/cree_interface_mesure/</a></li>
-									</ul>
-									<h3>Utilisation</h3>
-									<ol>
-										<li>Ouvrir le <a href="cree_interface_mesure/">générateur</a>, décrire
-										l'expérience, les commandes, les séries et les tuiles.</li>
-										<li>Cliquer sur <strong>Générer le fichier Arduino</strong> pour
-										produire l'esquisse <code>.ino</code> avec sa configuration intégrée,
-										ou sur <strong>Fichier → Enregistrer la configuration…</strong> pour
-										exporter un fichier <code>.json</code>.</li>
-										<li>Ouvrir l'<a href="interface_web/">interface de mesures</a>,
-										charger le fichier <code>.ino</code> ou <code>.json</code> avec
-										<strong>Charger un fichier…</strong>, puis cliquer sur
-										<strong>Connecter</strong> pour dialoguer avec la carte Arduino.</li>
-									</ol>
-									<p>Les fonctions de copie Python et tableur, les tuiles du mode
-									commande, les thèmes et la liaison Web Serial sont décrits dans le
-									README de l'interface.</p>
-									<p>La documentation ci-dessous décrit l'ancienne API JavaScript
-									<code>my_init</code> et reste disponible pour les pages existantes.</p>
-									<h2>I. Structure du Code JavaScript</h2>
-									<p>La bibliothèque JavaScript <em>web_sciences</em> permet de configurer une interface interactive pour des
-									expérimentations en physique-chimie et SVT. En définissant quelques variables, vous pouvez
-									personnaliser les mesures et les graphiques.</p>
-									<p>Le code JavaScript, doit être écrit sous la forme d'une chaîne de caractères. En fonction du type d'utilisation choisie,
-									   ce code sera inséré automatiquement dans une cellule <em>Jupyter</em> ou dans un fichier <em>HTML</em>.</p>	
-									<h3>1. Mode de fonctionnement (<code>mode</code>)</h3>
-									<ul class="marge_b_20">
-										<li>Définit la manière dont les données sont envoyées par la carte Arduino.</li>
-										<li><strong>Valeurs possibles</strong> :
-											<ul>
-												<li><code>"point"</code> : <em>Arduino</em> envoie une seule mesure sur demande.</li>
-												<li><code>"temporel"</code> : <em>Arduino</em> envoie un flux continu de mesures.</li>
-												<li><code>"commande"</code> : <em>Arduino</em> exécute des actions spécifiques basées sur l'interaction utilisateur.</li>
-											</ul>
-											</li>
+										<p class="doc-lead">Créez votre interface de mesures Arduino dans le navigateur : décrivez l'expérience, générez une esquisse prête à téléverser, puis pilotez l'acquisition avec l'interface Web-Sciences, sans installation ni développement web.</p>
+										<ul class="actions doc-actions">
+											<li><a href="interface_web/" class="button primary large">Ouvrir l'interface de mesures</a></li>
+											<li><a href="cree_interface_mesure/" class="button large">Créer mon interface</a></li>
 										</ul>
-										<pre><code class="javascript encadre">mode = "temporel";</code></pre>
-					
-										<h3>2. Commandes à envoyer (<code>commandes</code>)</h3>
-										<ul class="marge_b_20">
-											<li>Liste d'objets définissant les boutons de commande.</li>
-											<li>Chaque objet contient :
-												<ul>
-													<li><code>texte_bouton</code> : texte affiché sur le bouton.</li>
-													<li><code>arduino</code> : commande envoyée à la carte Arduino.</li>
-												</ul>
-											</li>
+										<ul class="doc-meta">
+											<li>Chrome et Edge récents pour Web Serial</li>
+											<li>Interface autonome et sans réseau</li>
+											<li>Configuration intégrée à l'esquisse</li>
 										</ul>
-<pre><code class="javascript encadre">commandes = [{texte_bouton: "Charge", arduino: "charge"}, {texte_bouton: "Décharge", arduino: "decharge"}];</code></pre>
-					
-										<h3>3. Séries de données (<code>series</code>)</h3>
-										<ul class="marge_b_20">
-											<li>Définit les séries de grandeurs mesurées par la carte <em>Arduino</em>, leur nom et leur unité.</li>
-											<li>Chaque objet contient :
-												<ul>
-													<li><code>grandeur</code> : nom de la grandeur mesurée.</li>
-													<li><code>unite</code> : unité correspondante.</li>
-												</ul>
-											</li>
-											<li><strong>Remarque :</strong> En mode temporel, la première série renvoyée par la carte est toujours le temps. <strong>Il n'est pas nécessaire de la préciser dans la variable <code>series</code>.</strong></li>
+									</header>
+
+									<nav class="doc-toc" aria-label="Sommaire">
+										<h2>Sommaire</h2>
+										<ol class="doc-toc-list">
+											<li><a href="#demarrer"><span class="doc-toc-num">1</span>Démarrer en trois étapes</a></li>
+											<li><a href="#createur"><span class="doc-toc-num">2</span>Le créateur d'interface</a></li>
+											<li><a href="#interface"><span class="doc-toc-num">3</span>L'interface de mesures</a></li>
+											<li><a href="#protocole"><span class="doc-toc-num">4</span>Modes et protocole série</a></li>
+											<li><a href="#tuiles"><span class="doc-toc-num">5</span>Tuiles d'affichage</a></li>
+											<li><a href="#esquisse"><span class="doc-toc-num">6</span>Personnaliser l'esquisse Arduino</a></li>
+											<li><a href="#configuration"><span class="doc-toc-num">7</span>Configuration JSON de référence</a></li>
+											<li><a href="#depannage"><span class="doc-toc-num">8</span>Dépannage et ressources</a></li>
+										</ol>
+									</nav>
+
+									<section id="demarrer" class="doc-section">
+										<h2>1. Démarrer en trois étapes</h2>
+										<p>Le fonctionnement tient en trois temps : une configuration décrite dans le générateur, une esquisse Arduino qui embarque cette configuration, puis l'affichage des mesures dans le navigateur.</p>
+
+										<div class="doc-steps">
+											<div class="doc-step">
+												<span class="doc-step-num">1</span>
+												<h3>Décrivez l'expérience</h3>
+												<p>Ouvrez le <a href="cree_interface_mesure/">créateur d'interface</a>, choisissez le mode de fonctionnement, puis renseignez les séries, les axes, les commandes, les tuiles et les réglages Arduino.</p>
+											</div>
+											<div class="doc-step">
+												<span class="doc-step-num">2</span>
+												<h3>Générez l'esquisse Arduino</h3>
+												<p>Cliquez sur <strong>Générer le fichier Arduino</strong> pour obtenir l'esquisse <code>.ino</code> avec sa configuration intégrée. Complétez les zones utilisateur dans l'IDE Arduino, puis téléversez-la sur la carte. La configuration peut aussi être exportée en <code>.json</code>.</p>
+											</div>
+											<div class="doc-step">
+												<span class="doc-step-num">3</span>
+												<h3>Mesurez dans le navigateur</h3>
+												<p>Ouvrez l'<a href="interface_web/">interface de mesures</a>, chargez l'esquisse <code>.ino</code> ou le fichier <code>.json</code> avec <strong>Charger un fichier…</strong>, cliquez sur <strong>Connecter</strong>, puis lancez la commande de mesure.</p>
+											</div>
+										</div>
+
+										<div class="doc-callout doc-callout-info">
+											<p><strong>À savoir</strong>L'interface de mesures fonctionne directement depuis un fichier local et ne fait aucun appel réseau : Chart.js est embarqué. Seule la liaison Web Serial demande un navigateur qui expose <code>navigator.serial</code>, comme les versions récentes de Chrome et d'Edge. Sans Web Serial, la démonstration, le chargement de fichiers et les thèmes restent utilisables.</p>
+										</div>
+									</section>
+
+									<section id="createur" class="doc-section">
+										<h2>2. Le créateur d'interface</h2>
+										<p>Le <a href="cree_interface_mesure/">créateur d'interface</a> reproduit dans le navigateur l'interface du programme <code>cree_interface_mesure</code>. Il sert à décrire l'expérience et à produire les fichiers attendus par l'interface de mesures. Le menu <strong>Fichier</strong> permet de créer une nouvelle configuration, d'en charger une, de l'enregistrer ou de quitter.</p>
+
+										<h3>Les onglets du générateur</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Onglet</th>
+														<th>Rôle</th>
+														<th>Points clés</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td>Expérience</td>
+														<td>Définit le mode de fonctionnement et les options générales de l'affichage.</td>
+														<td><code>point</code>, <code>temporel</code> ou <code>commande</code> ; titre du graphique, précision, caractères par ligne, copie tableur, noms en majuscules. Les options <strong>Stop</strong> et <strong>abscisse saisie</strong> dépendent du mode.</td>
+													</tr>
+													<tr>
+														<td>Commandes</td>
+														<td>Définit les boutons envoyés à la carte.</td>
+														<td>Texte du bouton et code Arduino ; commande <strong>Périodique</strong> avec intervalle en millisecondes ; case <strong>Avec paramètre</strong> en mode <code>commande</code>. En mode <code>commande</code>, chaque code donne une fonction <code>action_&lt;nom&gt;()</code> : tout caractère autre qu'une lettre ASCII, un chiffre ou <code>_</code> devient <code>_</code>, les <code>_</code> de début et de fin sont retirés, un code vide devient <code>commande</code>, un code commençant par un chiffre est préfixé par <code>commande_</code>, puis le préfixe <code>action_</code> est ajouté. Deux commandes produisant le même nom reçoivent les suffixes <code>_2</code>, <code>_3</code>, etc.</td>
+													</tr>
+													<tr>
+														<td>Séries</td>
+														<td>Décrit les grandeurs mesurées et leur unité.</td>
+														<td>En mode <code>point</code> et <code>temporel</code>. La broche associée se règle dans l'onglet Arduino ; une broche vide crée une série calculée <code>calculer_serie_n()</code>.</td>
+													</tr>
+													<tr>
+														<td>Axes</td>
+														<td>Règle les libellés et unités des axes du graphique.</td>
+														<td>En mode <code>temporel</code>, l'axe X est le temps <code>t</code> en secondes et n'est pas modifiable. En mode <code>point</code>, l'axe X est la grandeur saisie ou envoyée par la carte.</td>
+													</tr>
+													<tr>
+														<td>Tuiles</td>
+														<td>Définit les cartes d'affichage du mode <code>commande</code>.</td>
+														<td>Actif uniquement en mode <code>commande</code>. Champs : clé, type, titre, grandeur, unité, voie, mesure, minimum et maximum pour une jauge, valeur initiale. Les types sont <code>valeur</code>, <code>jauge</code>, <code>voyant</code>, <code>texte</code> et <code>graphe</code>.</td>
+													</tr>
+													<tr>
+														<td>Arduino</td>
+														<td>Règle l'esquisse générée.</td>
+														<td>Nom de l'esquisse, tension de référence <code>VREF</code>, valeur maximale de l'ADC, broches et types des séries, abscisse envoyée par la carte, durée, nombre de points, acquisition rapide et déclenchement par front.</td>
+													</tr>
+													<tr>
+														<td>Aperçu Arduino</td>
+														<td>Montre l'esquisse complète en cours de génération.</td>
+														<td>Code coloré, actualisé à la saisie, avec les constantes, les zones utilisateur et le bloc de configuration embarqué.</td>
+													</tr>
+													<tr>
+														<td>Configuration JSON</td>
+														<td>Montre le JSON exporté par <strong>Enregistrer la configuration…</strong>.</td>
+														<td>Même contenu que l'état courant du formulaire ; il peut être copié dans un notebook ou enregistré tel quel.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Les trois modes de fonctionnement</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Mode</th>
+														<th>Déroulement</th>
+														<th>Cas typique</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td><code>point</code></td>
+														<td>Chaque clic sur un bouton de commande déclenche une mesure unique. La carte renvoie une seule ligne de valeurs.</td>
+														<td>Loi de Mariotte, célérité des ultrasons : on saisit ou on mesure une abscisse, puis on relève une ordonnée.</td>
+													</tr>
+													<tr>
+														<td><code>temporel</code></td>
+														<td>Une commande lance une acquisition de <code>N_POINTS</code> points sur une durée <code>DUREE_MS</code>. La carte envoie les mesures ligne par ligne, puis <code>end</code>.</td>
+														<td>Charge et décharge d'un condensateur, refroidissement : on relève une évolution en fonction du temps.</td>
+													</tr>
+													<tr>
+														<td><code>commande</code></td>
+														<td>Les boutons exécutent des actions sur la carte. Les tuiles affichent les valeurs publiées sous forme de lignes <code>CLÉ=valeur</code>.</td>
+														<td>Pilotage d'un montage, suivi de températures, états de voyants ou messages textuels.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Commandes simples, périodiques et paramétrées</h3>
+										<ul>
+											<li><strong>Commande unique</strong> : un clic envoie son code Arduino ; l'action est exécutée une fois. En mode <code>commande</code> avec tuiles, la carte acquiert et publie les tuiles puis envoie <code>end</code>.</li>
+											<li><strong>Commande périodique</strong> : réservée au mode <code>commande</code>. Le clic envoie le code ; la carte répète l'acquisition et la publication toutes les <code>intervalle_ms</code> millisecondes, sans <code>end</code> intermédiaire. Une nouvelle commande ou <code>stop</code> arrête la répétition. L'intervalle doit être compris entre 50 et 60 000 ms (1 000 ms par défaut).</li>
+											<li><strong>Commande avec paramètre</strong> : en mode <code>commande</code> uniquement, la case <strong>Avec paramètre</strong> ajoute un champ numérique et force le mode <code>unique</code>. L'interface affiche alors une carte dans l'onglet <strong>Tuiles</strong> et envoie <code>code:valeur</code> (par exemple <code>cal:1.25</code>). La carte répond <code>parametre recu</code> ou <code>parametre invalide</code>.</li>
 										</ul>
-										<pre><code class="javascript encadre">series = [{grandeur: "Uc", unite: "V"}, {grandeur: "E", unite: "V"}];</code></pre>
-					
-										<h3>4. Axes du graphique (<code>axes</code>)</h3>
-										<ul class="marge_b_20">
-											<li>Configure les axes pour le graphique.</li>
-											<li>Chaque axe est défini par :
-												<ul class="marge_b_20">
-													<li><code>nom</code> : label de l'axe.</li>
-													<li><code>unite</code> : unité correspondante.</li>
-												</ul>
-											</li>
-<pre><code class="javascript encadre">axes = [{nom: "Temps", unite: "s"}, {nom: "Uc", unite: "V"}];</code></pre>
-											<li><strong>Remarques spécifiques par mode</strong> :
-												<ul>
-													<li><strong>Mode temporel :</strong> 
-														<ul>
-															<li>L'abscisse est toujours le temps.</li>
-															<li>Les grandeurs en ordonnées sont les séries définies dans la variable <code>series</code>.</li>
-														</ul>
-													</li>
-													<li><strong>Mode point :</strong> 
-														<ul>
-															<li>L'abscisse correspond toujours à la grandeur saisie par l'utilisateur (ex. : <code>d (cm)</code>).</li>
-															<li>Les grandeurs en ordonnées sont celles définies dans <code>series</code>.</li>
-														</ul>
-													</li>
-													<li><strong>Mode commande :</strong> Aucun graphique n'est généré.</li>
-												</ul>
-											</li>
+										<p>Dans une commande paramétrée, le paramètre définit un libellé, une variable globale C, une unité, une valeur par défaut et éventuellement un minimum, un maximum et un pas. L'esquisse déclare par exemple <code>float calibration = 1.0;</code> avant les fonctions de lecture ; les zones utilisateur peuvent utiliser cette variable. Une valeur non numérique ou hors bornes produit <code>parametre invalide</code> et n'appelle pas l'action. Pendant une acquisition périodique active, la nouvelle valeur est prise en compte au cycle suivant, sans arrêter ni relancer l'acquisition.</p>
+
+										<h3>Séries, mesures et réglages Arduino</h3>
+										<p>Chaque série associe une grandeur et une unité à une voie de la carte. Une voie vide, ou une abscisse vide en mode <code>point</code> lorsque l'abscisse n'est pas saisie, produit une mesure calculée dans l'esquisse plutôt qu'une lecture physique. Le mode de lecture d'une série ou d'une tuile est choisi parmi :</p>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Mesure</th>
+														<th>Lecture Arduino générée</th>
+														<th>Remarque</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td><code>tension</code></td>
+														<td><code>analogRead(PIN) * VREF / ADC_MAX</code></td>
+														<td>Conversion en volts avec la tension de référence et la résolution de l'ADC configurées.</td>
+													</tr>
+													<tr>
+														<td><code>brut</code></td>
+														<td><code>analogRead(PIN)</code></td>
+														<td>Valeur brute de l'ADC, sans conversion.</td>
+													</tr>
+													<tr>
+														<td><code>numerique</code></td>
+														<td><code>digitalRead(PIN)</code></td>
+														<td>Lecture logique 0 ou 1.</td>
+													</tr>
+													<tr>
+														<td><code>duree</code></td>
+														<td><code>pulseIn(PIN, HIGH, 30000)</code></td>
+														<td>Durée d'une impulsion en microsecondes, avec un délai maximal de 30 ms.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+										<p>Pour une tuile, le choix <strong>Auto</strong> retient <code>tension</code> si la voie est vide ou commence par <code>A</code>, et <code>numerique</code> sinon. Pour un <code>voyant</code>, <strong>Auto</strong> choisit <code>numerique</code>. Ce réglage ne sert qu'à générer l'esquisse : l'interface d'affichage conserve le champ mais ne l'utilise pas. Dans l'onglet Arduino, l'acquisition rapide stocke les points en RAM et les envoie à la fin, avec un horodatage en microsecondes ; l'acquisition classique envoie chaque point immédiatement. Le déclenchement par front ajoute une attente <code>attendre_declenchement()</code> avant le démarrage de l'acquisition temporelle.</p>
+
+										<h3>Génération, import et conservation du code</h3>
+										<ul>
+											<li><strong>Générer le fichier Arduino</strong> valide la configuration et les réglages Arduino, puis écrit l'esquisse <code>&lt;esquisse&gt;.ino</code> dans le sous-dossier <code>&lt;sortie&gt;/&lt;esquisse&gt;/</code>. Dans Chrome et Edge, le bouton <strong>Parcourir…</strong> permet de choisir le dossier de sortie ; dans les autres navigateurs, le fichier est téléchargé et le dossier de l'esquisse est à recréer dans l'IDE Arduino.</li>
+											<li><strong>Fichier → Enregistrer la configuration…</strong> produit un fichier <code>.json</code> portant le nom de sortie, sans l'éventuelle extension HTML. C'est le format accepté par l'interface de mesures, seul ou via le bloc <code>CONFIG_JSON</code> de l'esquisse.</li>
+											<li><strong>Fichier → Charger une configuration JSON…</strong> restaure tous les champs du formulaire, y compris les tuiles et les commandes périodiques ou paramétrées, mais sans code Arduino. Les clés JSON inconnues sont conservées de façon best-effort lors des exports suivants.</li>
+											<li><strong>Fichier → Charger une esquisse Arduino…</strong> relit le bloc <code>CONFIG_JSON_BEGIN</code> / <code>CONFIG_JSON_END</code>, restaure le formulaire et conserve les corps de code placés dans les zones utilisateur. Les constantes <code>VREF</code>, <code>ADC_MAX</code>, <code>PIN_SERIE_n</code>, <code>PIN_ABSCISSE</code>, <code>DUREE_MS</code>, <code>N_POINTS</code> et <code>PIN_&lt;clé&gt;</code> sont également relues pour mettre le formulaire à jour. Les tuiles <code>texte</code> importées sont débarrassées de leurs éventuels champs <code>arduino_pin</code> et <code>type_mesure</code>. Si une ancienne tuile texte utilisait une fonction numérique <code>float calculer_&lt;clé&gt;()</code> avec un corps personnalisé, un avertissement signale que son type de retour devient <code>String</code> et invite à vérifier le code conservé.</li>
 										</ul>
-										<h3>5. Autres variables</h3>
-										<ul class="marge_b_20">
-											<li>La variable <code>tableur</code> est un boolean qui formatte la <em>Copie presse papier</em>
-												au format tableur. Elle est intialisée à <code>false</code> par defaut.
-<pre><code class="javascript encadre">tableur = true;</code></pre>
-											</li>
-											<li>La variable <code>stop_possible</code> est un boolean qui ajoute un bouton permettant de stopper
-												les mesures dans le cas de mesures temporelles longues. Elle est intialisée à <code>false</code> par defaut.
-<pre><code class="javascript encadre">stop_possible = true;</code></pre>
-											</li>
-											<li>La variable <code>precision</code> est un entier qui permet de préciser le nombre
-												de chiffres significatifs utilisés par le script. Elle est intialisée à <code>3</code>
-												par defaut.
-<pre><code class="javascript encadre">precision = 5;</code></pre>
-											</li>
-											<li>La variable <code>car_par_ligne</code> est un entier qui permet de modifier le nombre
-												de caractères par lignes utilisés chiffres significatifs utilisés dans la <em>Copie presse papier</em>
-												Elle est intialisée à <code>70</code> par defaut.
-<pre><code class="javascript encadre">car_par_ligne = 85;</code></pre>
-											</li>
-										</ul>	
 
+										<div class="doc-callout doc-callout-warning">
+											<p><strong>Ancienne page HTML</strong>Le bouton <strong>Générer l'ancienne page HTML</strong> reste disponible pendant la transition vers la nouvelle interface. Il produit une page autonome historique à partir du JavaScript <code>my_init</code> ; pour l'affichage actuel, utilisez plutôt <strong>Générer le fichier Arduino</strong> puis l'interface de mesures. L'ancienne API est décrite dans une <a href="documentation_my_init.html">page d'archive séparée</a>.</p>
+										</div>
 
-										<h3>6. Exemples Complets</h3>
-		
-										<h4>Commande avec boutons</h4>
-<pre><code class="javascript encadre">mode = "commande";
-commandes = [{texte_bouton: "Rouge", arduino: "rouge"},
-             {texte_bouton: "Vert", arduino: "vert"},
-             {texte_bouton: "Stop", arduino: "stop"}];</code></pre>
-						
-										<h4>Mesures temporelles avec bouton de début des mesures</h4>
-<pre><code class="javascript encadre">mode = "temporel";
-commandes = [{texte_bouton: "Démarrer les mesures", arduino: "start"}];
-series = [{grandeur: "Température", unite: "°C"}];
-axes = [{nom: "Temps", unite: "s"}, 
-        {nom: "Température", unite: "°C"}];
-titre_graphe = "Loi phénoménologique de Newton";</code></pre>
+										<h3>Règles de validation</h3>
+										<ul>
+											<li>Le mode doit être <code>point</code>, <code>temporel</code> ou <code>commande</code>. En modes <code>point</code> et <code>temporel</code>, il faut au moins une série, au moins une commande et les grandeurs des axes X et Y.</li>
+											<li>Une tuile possède un <code>id</code> unique, une clé obligatoire conforme à <code>[A-Za-z0-9_]{1,8}</code> et un type connu. Une jauge exige <code>min &lt; max</code> ; un graphe exige <code>points_max</code> entre 10 et 5 000 ; une précision de tuile est comprise entre 0 et 10.</li>
+											<li>Une clé ne peut pas mélanger les natures : numérique (<code>valeur</code>, <code>jauge</code>, <code>graphe</code>), <code>voyant</code> ou <code>texte</code>. Plusieurs tuiles numériques peuvent partager une clé, plusieurs voyants peuvent partager une clé d'état et plusieurs textes une clé texte. Une clé ne peut pas être associée à plusieurs voies ou types de mesure différents, ni une voie à plusieurs types de mesure différents.</li>
+											<li>Une tuile <code>texte</code> ne peut avoir ni voie physique <code>arduino_pin</code> ni <code>type_mesure</code> : une telle configuration est refusée.</li>
+											<li>En mode <code>commande</code> avec au moins une tuile ou une commande paramétrée, le code <code>stop</code> est réservé à l'arrêt et les codes de commande doivent être uniques. Un mode <code>commande</code> sans tuile reste accepté.</li>
+											<li>Une commande paramétrée doit être de mode <code>unique</code>, avoir un code non vide sans <code>:</code> et différent de <code>stop</code>, un type <code>nombre</code>, une variable C valide et non réservée, un défaut numérique, et des bornes cohérentes (<code>min &lt;= max</code>, <code>min &lt;= defaut &lt;= max</code>) avec un pas strictement positif s'il est fourni.</li>
+											<li>Le nom d'esquisse ne contient que lettres, chiffres, points, tirets et soulignés, doit contenir au moins une lettre ou un chiffre, et ne doit commencer ni finir par un point. Une broche non vide ne contient que lettres, chiffres ou soulignés ; une broche vide est acceptée et produit une mesure calculée.</li>
+										</ul>
+									</section>
 
-<h4>Mesures ponctuelles avec bouton de mesure</h4>
-<pre><code class="javascript encadre">mode = "point";
-commandes = [{texte_bouton:"Mesure", arduino:"mesure"}];
-series = [{grandeur: "P", unite: "hPa"}];
-titre_graphe = "Loi de Mariotte";
-axes = [{grandeur: "V", unite: "mL"}, {grandeur: "P", unite: "hPa"}];</code></pre>
-										
-									
-<h2 style="margin-top:2em;">II. Intégrer le Code JavaScript</h2>
+									<section id="interface" class="doc-section">
+										<h2>3. L'interface de mesures</h2>
+										<p>L'<a href="interface_web/">interface de mesures</a> occupe toute la fenêtre du navigateur. Le volet de gauche présente les informations de l'expérience (mode, séries, axes, réglages Arduino et commandes) ; à droite, des onglets commutables affichent les données. En haut se trouvent l'état de la liaison, le bouton <strong>Connecter</strong>, les boutons de commande et les actions de copie.</p>
 
-<h3>1. Si vous souhaitez utiliser votre interface <em>Web Sciences</em> dans un Notebook Jupyter</h3>
-<ol style="list-style-type:lower-alpha; margin-left:20px;">
-	<li>
-		<strong>Importer la bibliothèque :</strong>  
-		Téléchargez <code>web_sciences.py</code> et placez-le dans le même dossier que votre notebook Jupyter. Puis, importez-le :
-		<pre><code code class="python encadre">from web_sciences import WebSciences</code></pre>
-	</li>
-	<li>
-		<strong>Définir le code JavaScript :</strong>  
-		Rédigez votre code JavaScript dans une variable Python :
-		<pre><code class="python encadre">my_init = """
-var mode = "point";
-var commandes = [{texte_bouton: "Mesure", arduino: "vas_y"}];
-var series = [{grandeur: "T", unite: "°C"}];
-"""</code></pre>
-	</li>
-	<li>
-		<strong>Afficher l'interface :</strong>  
-		Créez une instance de <em>WebSciences</em> et appelez la méthode <code>affiche</code> :
-		<pre><code code class="python encadre">interface = WebSciences(my_init)
-interface.affiche()</code></pre>
-	</li>
-</ol>
+										<h3>Au démarrage : la démonstration</h3>
+										<p>Tant qu'aucune configuration n'est chargée, l'interface affiche un jeu de démonstration : charge puis décharge d'un condensateur à travers une résistance sur 10 secondes, avec les séries <code>Uc</code> (tension aux bornes du condensateur) et <code>Ur</code> (tension aux bornes de la résistance). Le badge <strong>Démonstration</strong> rappelle l'origine des données. Recharger la page permet de retrouver cette démonstration.</p>
 
-<h3>2. Si vous souhaitez intégrer votre interface <code>Web Sciences </code> dans un Fichier HTML distribuable aux élèves</h3>
-<ol style="list-style-type:lower-alpha; margin-left:20px;">
-	<li class="marge_b_20">
-		<strong>Préparer les fichiers requis :</strong>  
-		Téléchargez :
-		<ul>
-			<li><code>insere_code.py</code></li>
-			<li><code>web_sciences_complet.html</code></li>
-		</ul>
-		Placez-les dans le même dossier.
-	</li>
-	<li>
-		<strong>Modifier le fichier Python :</strong>  
-		Ouvrez <code>insere_code.py</code> et ajoutez votre code JavaScript :
-		<pre><code class="python encadre">my_init = """
-mode = "point";
-commandes = [{texte_bouton: "Mesure", arduino: "vas_y"}];
-series = [{grandeur: "T", unite: "°C"}];
-"""</code></pre>
-	</li>
-	<li>
-		<strong>Spécifier le fichier de sortie :</strong>  
-		Indiquez le nom du fichier HTML dans le script Python :
-		<pre><code  class="python encadre">nom_fichier_html = "interface_arduino.html"</code></pre>
-	</li>
-	<li>
-		<strong>Exécuter le script :</strong>  
-		Lancez le programme Python pour générer le fichier HTML :
-		<pre><code>python insere_code.py</code></pre>
-	</li>
-	<li>
-		<strong>Tester le fichier HTML :</strong>  
-		Ouvrez le fichier généré dans un navigateur. Il fournit une interface interactive prête à l’emploi.
-	</li>
-</ol>
+										<h3>Démonstrations prédéfinies</h3>
+										<p>Les pages de démonstration et d'exemples du site intègrent l'interface dans une iframe en lui passant un nom de configuration dans l'URL, par exemple <code>interface_web/index.html?demo=temporel</code>. Les configurations disponibles (<code>temporel</code>, <code>point</code>, <code>commande</code>, <code>circuit_rc</code>, <code>celerite_us_1</code>, <code>celerite_us_2</code>, <code>mariotte</code>, <code>newton</code>) sont définies dans <code>interface_web/js/donnees-demos.js</code> ; le badge indique alors <strong>Démo</strong> et le graphique reste vide jusqu'à la connexion de la carte. Le paramètre <code>?demo=</code> est prioritaire sur la démonstration par défaut, mais <code>window.INTERFACE_CONFIG</code> reste prioritaire sur lui.</p>
 
-<h3>Remarque :</h3>
-<p>Pour une utilisation avec un tableur, ajoutez la ligne suivante dans votre code JavaScript :</p>
-<pre><code>var tableur = true;</code></pre>
+										<h3>Charger une configuration</h3>
+										<p>Le bouton <strong>Charger un fichier…</strong>, placé dans l'en-tête du volet <strong>Informations</strong>, accepte deux formats :</p>
+										<ul>
+											<li>un fichier <code>.json</code> exporté par le générateur (<strong>Fichier → Enregistrer la configuration…</strong>) ;</li>
+											<li>une esquisse <code>.ino</code> générée par le même outil. L'interface extrait le bloc <code>CONFIG_JSON_BEGIN</code> / <code>CONFIG_JSON_END</code> placé dans un commentaire de bloc <code>/* ... */</code> et lit le JSON embarqué.</li>
+										</ul>
+										<p>Le chargement met à jour le titre, le sous-titre, le badge d'origine (<code>JSON</code> ou <code>INO</code>), le volet de gauche, les boutons de commande, les axes, la légende et les couleurs du graphique, ainsi que les onglets <strong>Tableau</strong> et <strong>Données</strong>. Ces fichiers ne contiennent pas de mesures : le graphique reste vide et affiche « Aucune mesure chargée » jusqu'à l'acquisition réelle. En mode <code>commande</code>, les onglets <strong>Graphique</strong> et <strong>Tableau</strong> sont masqués, l'onglet <strong>Tuiles</strong> devient disponible et l'onglet <strong>Données</strong> reste accessible. En cas de fichier invalide, un message d'erreur s'affiche en haut du volet Informations et le statut du pied de page est mis à jour.</p>
 
-<h2>III. Codage des Programmes <em>Arduino</em></h2>
-<p>Cette section explique comment coder les programmes <em>Arduino</em> nécessaires pour les trois modes de fonctionnement
-<code>commande</code>, <code>point</code>, et <code>temporel</code>. Chaque mode est présenté avec un exemple de code et des
-explications détaillées.</p>
+										<div class="doc-callout doc-callout-info">
+											<p><strong>Configuration intégrée</strong>Pour un notebook ou une page de partage qui ne peuvent pas ouvrir de fichier, l'interface lit la variable globale <code>window.INTERFACE_CONFIG</code>, définie avant <code>js/affichage.js</code>. Un objet ou une chaîne JSON valide remplace la démonstration et le badge indique « Intégrée ». Le chargement manuel d'un <code>.json</code> ou d'une esquisse reste disponible et remplace ensuite la configuration au démarrage.</p>
+										</div>
 
-<!-- Mode commande -->
-<h3>1. Mode commande</h3>
-<p>Le mode commande permet à l'Arduino de réagir à des commandes reçues via la liaison série. Il exécute des actions spécifiques et renvoie une réponse à chaque commande. Voici un exemple :</p>
-<pre><code class="encadre">/* déclaration des constantes */
-const int ledPin = 13; // Exemple : une LED connectée à la broche 13
+										<h3>Connecter la carte avec Web Serial</h3>
+										<p>Le bouton <strong>Connecter</strong> ouvre le sélecteur de port du navigateur, puis établit la liaison à <strong>9600 bauds</strong>. Une fois connecté, il devient <strong>Déconnecter</strong> et la pastille indique l'état réel de la liaison. Les états affichés sont : déconnecté, connexion en cours, connecté, connecté pendant une acquisition, erreur (port perdu ou ouverture refusée) et Web Serial indisponible. En cas de port perdu, l'interface revient à l'état déconnecté avec le motif de l'erreur et les commandes sont désactivées. La connexion reste ouverte lorsqu'une autre configuration est chargée ; les mesures en cours sont alors réinitialisées.</p>
+										<ul>
+											<li><strong>Mode point</strong> : après l'envoi d'une commande, le bouton de mesure est désactivé jusqu'à la réponse ; l'interface abandonne après 5 secondes sans réponse. Si <code>abscisse_is_saisie</code> vaut <code>true</code>, un champ d'abscisse apparaît dans la barre supérieure ; sa valeur est associée à la mesure envoyée et les décimales à virgule sont acceptées. Sinon, l'abscisse est lue dans la première colonne envoyée par l'Arduino.</li>
+											<li><strong>Mode temporel</strong> : les autres commandes sont désactivées pendant l'acquisition ; le bouton <strong>Arrêter</strong> reste disponible. Si la configuration active <code>stop_possible</code> sans fournir de commande <code>stop</code>, l'interface ajoute automatiquement un bouton <strong>Arrêter</strong>.</li>
+											<li><strong>Mode commande</strong> : une commande <code>unique</code> envoie son code au clic ; une commande <code>periodique</code> devient <strong>Arrêter</strong> et la carte répète ses réponses <code>CLÉ=valeur</code> toutes les <code>intervalle_ms</code> millisecondes. Un nouveau clic envoie <code>stop</code>. Une seule commande périodique peut être active : en lancer une autre arrête d'abord la précédente. Une commande paramétrée apparaît comme une carte dans l'onglet <strong>Tuiles</strong> avec son champ de saisie et le bouton <strong>Envoyer</strong> (ou la touche Entrée).</li>
+										</ul>
+										<p>Web Serial est disponible dans Chrome et Edge récents, y compris lorsque l'interface est ouverte en <code>file://</code>. Si <code>navigator.serial</code> est absent, le bouton <strong>Connecter</strong> est désactivé et un message l'indique ; le reste de l'interface reste utilisable. Un clic sur <strong>Connecter</strong> est nécessaire pour autoriser l'accès au port.</p>
 
-void setup() {
-    Serial.begin(9600);
-    pinMode(ledPin, OUTPUT); // Configure la broche comme sortie
-    delay(1);
+										<h3>Les vues de l'interface</h3>
+										<div class="doc-grid-2">
+											<div class="doc-card">
+												<h4>Graphique</h4>
+												<p>Nuage de points Chart.js sans ligne, avec les couleurs par défaut (bleu, rose, orange, jaune, turquoise, violet, gris). Les points ont un rayon de 3 et un remplissage à 50 % d'opacité. La légende est à droite, puis passe en bas sur les petits écrans. Les titres et graduations des axes sont bleus.</p>
+											</div>
+											<div class="doc-card">
+												<h4>Tableau</h4>
+												<p>Affiche les mesures ligne par ligne avec les noms et unités des séries. Une valeur non finie, par exemple <code>NAN</code> renvoyé par une série calculée dont le corps n'est pas encore écrit, apparaît comme absente (<code>—</code>).</p>
+											</div>
+											<div class="doc-card">
+												<h4>Tuiles</h4>
+												<p>Disponible uniquement en mode <code>commande</code> et sélectionné par défaut dans ce mode. Les tuiles sont présentées sous forme de cartes indépendantes en grille adaptative. Chaque réponse <code>CLÉ=valeur</code> met à jour toutes les tuiles qui partagent cette clé, sans reconstruire la grille. Les tuiles sont définies dans le générateur, pas dans l'interface d'affichage ; le bouton <code>×</code> d'une carte la supprime localement pour la session.</p>
+											</div>
+											<div class="doc-card">
+												<h4>Données</h4>
+												<p>Présente la configuration JSON et un aperçu des mesures. La suppression locale d'une tuile met à jour cet aperçu, sans modifier le fichier d'origine. Sans tuile ni carte de commande paramétrée en mode <code>commande</code>, un message rappelle que les tuiles se créent dans le générateur.</p>
+											</div>
+										</div>
+
+										<h3>Copier les mesures</h3>
+										<p>En modes <code>point</code> et <code>temporel</code>, deux boutons apparaissent à droite des boutons de commande :</p>
+										<ul>
+											<li><strong>Copier Python</strong> : listes Python, une par grandeur. En mode <code>temporel</code>, la première liste s'appelle <code>t</code> ; en mode <code>point</code>, elle porte le nom de la grandeur de l'axe X. Le nombre de caractères par ligne est réglé par <code>car_par_ligne</code>, et <code>tableau_masjuscule</code> met les noms en majuscules. Les valeurs sont copiées telles qu'elles ont été mesurées, sans l'arrondi d'affichage, avec <code>None</code> pour une mesure absente et sans les unités. Les noms sont repris littéralement : une grandeur comme <code>Δt</code> ne forme pas un identifiant Python valide ; il faut alors préférer le format tableur ou renommer la série.</li>
+											<li><strong>Copier tableur</strong> : texte tabulé compatible avec Regressi : une première ligne <code>Mesures Arduino</code>, une ligne de titres, une ligne d'unités, puis une ligne par mesure. Les valeurs sont séparées par des tabulations, sans tabulation finale. Une valeur non finie donne une cellule vide. Le champ <code>tableur</code> de la configuration n'est plus nécessaire pour choisir le format : les deux boutons restent disponibles.</li>
+										</ul>
+										<p>En mode <code>commande</code>, les deux mêmes boutons copient les données des tuiles <code>graphe</code> encore présentes. Ils apparaissent dès qu'il reste au moins un graphe et restent désactivés tant qu'aucun graphe ne contient de point ; ils sont masqués lorsqu'il n'y a aucun graphe. Une tuile supprimée localement n'est pas exportée. Plusieurs tuiles graphiques partageant la même clé ne produisent qu'une seule série ; la fenêtre exportée est la plus large autorisée par les <code>points_max</code> des graphes encore présents pour cette clé, et la première tuile de la clé fournit la grandeur et l'unité.</p>
+										<p>En Python, chaque graphe produit une liste de temps et une liste de valeurs. Avec un seul graphe, les noms sont <code>t</code> et la grandeur, comme en mode temporel. Avec plusieurs graphes, les temps sont numérotés <code>t1</code>, <code>t2</code>, etc., et les grandeurs sont rendues uniques par un suffixe automatique en cas de doublon ; les identifiants sont normalisés (accents et caractères non valides remplacés). Pour le tableur, chaque graphe occupe une paire de colonnes temps/valeur dans un tableau unique, avec des cellules vides lorsque les séries n'ont pas la même longueur.</p>
+										<p>La copie utilise <code>navigator.clipboard</code> ; si l'API est indisponible ou refusée, l'interface se replie sur <code>document.execCommand("copy")</code>, puis signale l'échec dans le pied de page.</p>
+
+										<h3>Supprimer un point, effacer des graphes</h3>
+										<ul>
+											<li><strong>Mode point</strong> : le bouton <strong>Suppr. dernier point</strong> apparaît dans la barre supérieure, avant les boutons de copie. Il retire le dernier point de la série affichée (abscisse et valeurs de toutes les séries), puis met à jour le tableau, le graphique, l'état et les boutons de copie. Il est désactivé lorsqu'aucun point n'est présent et masqué dans les autres modes.</li>
+											<li><strong>Mode commande</strong> : le bouton <strong>Effacer</strong> d'une tuile graphe vide l'historique de sa clé, partagé par toutes les tuiles de cette clé. Le bouton <strong>Effacer les graphes</strong>, placé au-dessus de la grille, vide en une fois les historiques de tous les graphes sans supprimer les cartes ; il est désactivé quand aucun graphe ne contient de points. Les tuiles <code>valeur</code>, <code>jauge</code>, <code>voyant</code> et <code>texte</code> ne sont pas modifiées.</li>
+										</ul>
+
+										<h3>Thèmes et pied de page</h3>
+										<p>Trois thèmes sont disponibles via les boutons du pied de page : <strong>Clair</strong> (rendu sobre de référence), <strong>Vif</strong> (en-tête bleu profond et contrastes plus marqués) et <strong>Nuit</strong> (fonds anthracite et texte clair). Le choix est mémorisé dans <code>localStorage</code> lorsque le navigateur l'autorise ; sinon il reste actif pour la session. Les couleurs des séries sont volontairement identiques dans les trois thèmes ; seule la teinte des axes du graphique s'éclaircit en thème Nuit. Le pied de page contient également un lien <strong>Créer une configuration…</strong> vers le générateur ; ce lien est masqué lorsque l'interface est intégrée dans une page ou affichée dans une iframe.</p>
+									</section>
+
+									<section id="protocole" class="doc-section">
+										<h2>4. Modes et protocole série</h2>
+										<p>L'interface et les esquisses générées partagent un protocole série simple, à 9600 bauds. Les commandes sont envoyées <strong>sans fin de ligne</strong> : l'esquisse attend un court silence de <strong>100 ms</strong> après le dernier caractère reçu pour considérer que la commande est complète. Les lignes de mesure et les réponses sont envoyées par la carte et lues ligne par ligne par l'interface.</p>
+
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Mode</th>
+														<th>Ce que l'interface envoie</th>
+														<th>Ce que la carte renvoie</th>
+														<th>Fin de réponse</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td><code>point</code></td>
+														<td>Le code d'un bouton de commande, par exemple <code>mesure</code>.</td>
+														<td>Une ligne <code>abscisse,valeur1,valeur2…</code> si l'abscisse est envoyée par la carte ; une ligne <code>valeur1,valeur2…</code> si l'abscisse est saisie dans l'interface.</td>
+														<td>La ligne de mesure elle-même.</td>
+													</tr>
+													<tr>
+														<td><code>temporel</code></td>
+														<td>Le code de démarrage, par exemple <code>demarrer</code> ; éventuellement <code>stop</code> pendant l'acquisition.</td>
+														<td>Des lignes <code>t,valeur1,valeur2…</code> avec le temps en secondes depuis le début de l'acquisition.</td>
+														<td>Une ligne <code>end</code>.</td>
+													</tr>
+													<tr>
+														<td><code>commande</code></td>
+														<td>Le code d'une commande simple, <code>stop</code>, ou <code>code:valeur</code> pour une commande paramétrée.</td>
+														<td>Une ou plusieurs lignes <code>CLÉ=valeur</code>, ou <code>parametre recu</code> / <code>parametre invalide</code>.</td>
+														<td><code>end</code> pour une commande unique et pour un arrêt ; aucune ligne <code>end</code> entre les cycles d'une commande périodique.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Règles de dialogue</h3>
+										<ul>
+											<li>Une mesure est une ligne <code>abscisse,valeur1,valeur2…</code> terminée par un retour à la ligne. La virgule sépare les colonnes et le point <code>.</code> sépare les décimales, comme dans les lignes produites par l'esquisse générée ; n'utilisez pas de virgule décimale dans une ligne de mesure.</li>
+											<li>En mode <code>commande</code>, une ligne doit avoir la forme <code>CLÉ=valeur</code> pour mettre à jour une tuile. La clé est sensible à la casse et limitée à 1 à 8 lettres, chiffres ou soulignés. Une ligne sans <code>=</code> ou portant une clé inconnue reste affichée dans la zone <strong>Réponse Arduino</strong> sans interrompre le flux.</li>
+											<li>Les lignes <code>end</code> terminent une acquisition temporelle, une commande unique ou un arrêt de commande périodique. En mode <code>commande</code>, les lignes <code>parametre recu</code> et <code>parametre invalide</code> sont discrètes : elles ne comportent ni <code>end</code> ni mesure et s'affichent dans la zone <strong>Réponse Arduino</strong> (<code>parametre invalide</code> en style d'erreur).</li>
+											<li>L'intervalle d'une commande périodique est une consigne pour l'esquisse : l'interface ne cadence pas les envois. L'esquisse générée publie les nombres avec trois décimales, traduit les voyants <code>0</code>, <code>1</code> et <code>2</code> en <code>arret</code>, <code>marche</code> et <code>alerte</code>, et transmet les textes via <code>publier_texte()</code>, qui remplace les retours à la ligne par des espaces.</li>
+										</ul>
+
+										<h3>Exemples de dialogue</h3>
+										<div class="doc-grid-2 doc-dialogue">
+											<div class="doc-card">
+												<h4>Mode point — abscisse envoyée par la carte</h4>
+<pre class="doc-code"><code>Envoyé : mesure
+Reçu   : 2.500,1.234
+
+# 2.500 = abscisse lue par l'Arduino
+# 1.234 = valeur de la série</code></pre>
+											</div>
+											<div class="doc-card">
+												<h4>Mode point — abscisse saisie dans l'interface</h4>
+<pre class="doc-code"><code>Saisie : 2,5
+Envoyé : mesure
+Reçu   : 1.234
+
+# l'interface associe 2,5 à la valeur reçue</code></pre>
+											</div>
+											<div class="doc-card">
+												<h4>Mode temporel</h4>
+<pre class="doc-code"><code>Envoyé : demarrer
+Reçu   : 0.0000,21.500
+         0.5000,21.600
+         1.0000,21.700
+         ...
+         end</code></pre>
+											</div>
+											<div class="doc-card">
+												<h4>Mode commande — commande unique</h4>
+<pre class="doc-code"><code>Envoyé : mesure
+Reçu   : T1=21.500
+         ETAT=marche
+         MSG=Correct
+         end</code></pre>
+											</div>
+											<div class="doc-card">
+												<h4>Mode commande — commande périodique</h4>
+<pre class="doc-code"><code>Envoyé : suivre
+Reçu   : T1=21.500
+         T1=21.600
+         T1=21.700
+         ...
+Envoyé : stop
+Reçu   : end</code></pre>
+											</div>
+											<div class="doc-card">
+												<h4>Mode commande — paramètre</h4>
+<pre class="doc-code"><code>Envoyé : cal:1.25
+Reçu   : parametre recu
+
+Envoyé : cal:9
+Reçu   : parametre invalide
+
+# cal:9 est hors bornes : aucune action, aucun end</code></pre>
+											</div>
+										</div>
+
+										<div class="doc-callout doc-callout-warning">
+											<p><strong>Commandes sans fin de ligne</strong>N'ajoutez pas de retour à la ligne après une commande envoyée par un autre outil : l'esquisse générée reconnaît la commande au silence de 100 ms. En mode <code>point</code>, l'interface attend la ligne de mesure correspondante et abandonne au bout de 5 secondes. En mode <code>commande</code>, la commande paramétrée doit être saisie avec un point décimal côté Arduino (<code>cal:1.25</code>) ; l'interface convertit automatiquement une virgule saisie dans la carte en point avant l'envoi.</p>
+										</div>
+									</section>
+
+									<section id="tuiles" class="doc-section">
+										<h2>5. Tuiles d'affichage</h2>
+										<p>Les tuiles ne sont utilisées qu'en mode <code>commande</code>. Chaque réponse <code>CLÉ=valeur</code> envoyée par la carte met à jour toutes les tuiles qui partagent cette clé. Elles sont définies dans le générateur, enregistrées dans la configuration JSON et dans le bloc <code>CONFIG_JSON</code> de l'esquisse, puis affichées par l'interface.</p>
+
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Type</th>
+														<th>Nature de la clé</th>
+														<th>Affichage</th>
+														<th>Options et valeur initiale</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td><code>valeur</code></td>
+														<td>Numérique</td>
+														<td>Nombre mis en forme, avec unité facultative.</td>
+														<td>Valeur initiale éditable ; <code>precision</code> facultative de 0 à 10 (sinon celle de la configuration).</td>
+													</tr>
+													<tr>
+														<td><code>jauge</code></td>
+														<td>Numérique</td>
+														<td>Nombre positionné entre <code>min</code> et <code>max</code>, avec une barre de progression.</td>
+														<td>Valeur initiale éditable ; <code>min</code> et <code>max</code> par défaut 0 et 100, avec <code>min &lt; max</code>.</td>
+													</tr>
+													<tr>
+														<td><code>graphe</code></td>
+														<td>Numérique</td>
+														<td>Nuage de points temporel avec un point par valeur numérique reçue pour la clé.</td>
+														<td>Valeur initiale masquée dans le générateur mais conservée si une valeur a été importée ; <code>points_max</code> de 10 à 5 000 (300 par défaut).</td>
+													</tr>
+													<tr>
+														<td><code>voyant</code></td>
+														<td>Voyant (état)</td>
+														<td>État coloré et libellé : <code>arret</code>, <code>marche</code> ou <code>alerte</code>.</td>
+														<td>Valeur initiale éditable. L'interface accepte les codes <code>0</code> = arrêt, <code>1</code> = marche, <code>2</code> = alerte, les libellés <code>arret</code>, <code>marche</code>, <code>alerte</code> et les anciens formats <code>0.000</code>, <code>1.000</code>, <code>2.000</code>.</td>
+													</tr>
+													<tr>
+														<td><code>texte</code></td>
+														<td>Texte</td>
+														<td>Chaîne libre, par exemple une couleur ou un message.</td>
+														<td>Valeur initiale éditable. Une tuile <code>texte</code> n'a ni voie physique <code>arduino_pin</code> ni <code>type_mesure</code>.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Partage d'une clé</h3>
+										<ul>
+											<li>Une clé désigne une seule nature de données : numérique (<code>valeur</code>, <code>jauge</code> et <code>graphe</code>), <code>voyant</code> ou <code>texte</code>. Les tuiles numériques peuvent partager une clé entre elles, plusieurs voyants peuvent partager une clé d'état et plusieurs textes peuvent partager une clé texte ; mélanger les natures sur une même clé est refusé par les générateurs.</li>
+											<li>Plusieurs tuiles partageant une clé ne produisent qu'une fonction de lecture et qu'une ligne de publication dans l'esquisse. Pour les tuiles partageant une même voie physique, la première tuile de la voie est lue et les suivantes réutilisent la mesure, afin que chaque voie ne soit lue qu'une fois par cycle.</li>
+											<li>Une tuile numérique ou <code>voyant</code> sans voie définit une fonction <code>float calculer_&lt;clé&gt;()</code> dont la zone utilisateur renvoie <code>NAN</code> par défaut. La clé n'est pas publiée tant que le calcul n'est pas écrit.</li>
+											<li>La valeur initiale est affichée avant toute réception. Les valeurs reçues sont conservées séparément et ne réécrivent jamais la configuration d'origine.</li>
+										</ul>
+
+										<h3>Voyants et textes dans l'esquisse</h3>
+										<ul>
+											<li><strong>Voyant</strong> : l'esquisse déclare une mesure numérique <code>float mesure_&lt;clé&gt;</code> et une fonction <code>lire_&lt;clé&gt;()</code> ou <code>calculer_&lt;clé&gt;()</code>. À la publication, une valeur proche de 0 devient <code>arret</code>, une valeur proche de 1 devient <code>marche</code> et une valeur proche de 2 devient <code>alerte</code> ; les autres nombres restent au format décimal. L'interface accepte aussi directement les codes <code>0</code>, <code>1</code>, <code>2</code> et les anciens textes formatés.</li>
+											<li><strong>Texte</strong> : l'esquisse déclare <code>String mesure_&lt;clé&gt; = "";</code> et une fonction <code>String calculer_&lt;clé&gt;()</code> (zone utilisateur) qui renvoie <code>""</code> par défaut. Aucune constante <code>PIN_&lt;clé&gt;</code> ni fonction <code>lire_&lt;clé&gt;</code> n'est générée. La publication appelle <code>publier_texte(clé, valeur)</code>, qui remplace les retours à la ligne par des espaces avant d'envoyer <code>CLÉ=texte</code>.</li>
+										</ul>
+
+										<h3>Graphes dans les tuiles</h3>
+										<p>Pour un graphe, l'abscisse est le temps écoulé en secondes depuis le premier point numérique reçu pour cette clé : l'origine (<code>historique.debut</code>) est fixée à ce premier point et repart à zéro lorsque l'historique de la clé est effacé (<strong>Effacer</strong> ou <strong>Effacer les graphes</strong>). Le graphique conserve au plus <code>points_max</code> points (anneau glissant). Le bouton <strong>Effacer</strong> vide l'historique de la clé, partagé par toutes les tuiles de cette clé ; le bouton <strong>Effacer les graphes</strong> vide en une fois tous les historiques sans supprimer les cartes. Les instances Chart.js sont détruites à chaque re-rendu, suppression ou changement de configuration, et recolorées lors d'un changement de thème.</p>
+
+										<div class="doc-callout doc-callout-info">
+											<p><strong>Suppression locale</strong>Le bouton <code>×</code> d'une carte supprime la tuile pour la session en cours. Cette suppression met à jour l'aperçu JSON de l'onglet <strong>Données</strong> et retire la tuile des exports de graphes, mais elle n'est pas enregistrée dans le fichier d'origine. Recharger la configuration ou la page restaure les tuiles du fichier.</p>
+										</div>
+									</section>
+
+									<section id="esquisse" class="doc-section">
+										<h2>6. Personnaliser l'esquisse Arduino</h2>
+										<p>L'esquisse générée contient toute la mécanique de dialogue série, d'acquisition et de publication, ainsi que des <strong>zones utilisateur</strong> délimitées par des marqueurs :</p>
+<pre class="doc-code"><code>// &gt;&gt;&gt; ZONE UTILISATEUR : calculer_serie_3
+return mesure_serie_1 + mesure_serie_2;
+// &lt;&lt;&lt; FIN ZONE UTILISATEUR : calculer_serie_3</code></pre>
+										<p>Complétez le code uniquement à l'intérieur de ces zones, dans l'IDE Arduino, puis téléversez l'esquisse. Lorsque vous rechargez ensuite l'esquisse dans le générateur, les corps de code situés entre les marqueurs sont conservés.</p>
+
+										<h3>Les zones utilisateur</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Zone</th>
+														<th>Rôle</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td><code>setup()</code></td>
+														<td>Initialisations matérielles exécutées au démarrage, entre <code>Serial.begin(9600);</code> et <code>delay(1);</code> : par exemple <code>pinMode(...)</code> ou <code>digitalWrite(...)</code>. Une esquisse plus ancienne sans marqueurs dans <code>setup()</code> est aussi relue en récupérant les lignes personnalisées ajoutées dans cette fonction.</td>
+													</tr>
+													<tr>
+														<td><code>lire_serie_n()</code><br><code>lire_abscisse()</code></td>
+														<td>Lecture d'une voie physique en modes <code>point</code> et <code>temporel</code>. Le corps par défaut contient l'expression de lecture choisie (tension, brut, numérique ou durée) et affecte la variable <code>mesure_serie_n</code> ou <code>mesure_abscisse</code>. Une lecture restée au défaut voit sa broche mise à jour vers la constante <code>PIN_SERIE_n</code> ou <code>PIN_ABSCISSE</code> ; un corps personnalisé n'est jamais modifié.</td>
+													</tr>
+													<tr>
+														<td><code>calculer_serie_n()</code><br><code>calculer_abscisse()</code></td>
+														<td>Calcul d'une série ou d'une abscisse sans broche physique. Le corps par défaut renvoie <code>NAN</code> et un commentaire liste les variables <code>mesure_*</code> disponibles. Lors de l'acquisition, l'abscisse et les séries physiques sont lues d'abord, puis l'abscisse calculée et les séries calculées, dans cet ordre.</td>
+													</tr>
+													<tr>
+														<td><code>declencher_mesure(String commande)</code><br><code>arreter_mesure(String commande)</code></td>
+														<td>En modes <code>point</code> et <code>temporel</code> : code exécuté avant la mesure ou l'acquisition (par exemple piloter un capteur à ultrasons ou une sortie de charge) et après la mesure. La variable <code>commande</code> permet d'adapter le comportement au bouton utilisé.</td>
+													</tr>
+													<tr>
+														<td><code>attendre_declenchement()</code></td>
+														<td>Présente lorsque l'option <strong>Déclenchement par front</strong> est activée en mode <code>temporel</code>. Elle renvoie <code>bool</code> et doit attendre un événement extérieur (bascule, capteur, etc.) ; le bouton <strong>Stop</strong> met la variable <code>ok</code> à <code>false</code> pour interrompre l'attente et terminer proprement la mesure.</td>
+													</tr>
+													<tr>
+														<td><code>action_&lt;code&gt;()</code></td>
+														<td>En mode <code>commande</code>, action matérielle exécutée par un bouton. Le nom de la fonction dérive du code Arduino de la commande. Sans tuile ni commande paramétrée, la boucle reste manuelle et le corps par défaut envoie <code>OK</code> ; avec des tuiles ou un paramètre, le dialogue série et la lecture des tuiles sont pris en charge par le code généré et la zone ne contient que l'action matérielle.</td>
+													</tr>
+													<tr>
+														<td><code>lire_&lt;clé&gt;()</code><br><code>calculer_&lt;clé&gt;()</code></td>
+														<td>En mode <code>commande</code> avec tuiles : lecture d'une tuile numérique ou <code>voyant</code> portant une voie, ou calcul d'une tuile sans voie. Le nom utilise la clé de la tuile. Pour un <code>voyant</code> avec voie, le type de mesure par défaut est <code>numerique</code> ; les fonctions restent numériques (<code>float</code>).</td>
+													</tr>
+													<tr>
+														<td><code>calculer_&lt;clé&gt;()</code> (texte)</td>
+														<td>Pour une tuile <code>texte</code>, la fonction renvoie un <code>String</code> : <code>String calculer_&lt;clé&gt;()</code>, avec <code>return "";</code> par défaut. Elle ne dépend d'aucune voie physique. Une ancienne tuile texte dont la fonction était numérique est migrée : le modèle <code>return NAN;</code> est remplacé par <code>return "";</code>, et un corps personnalisé est conservé avec un avertissement signalant que le type de retour devient <code>String</code>.</td>
+													</tr>
+													<tr>
+														<td><code>arreter_mesure()</code></td>
+														<td>En mode <code>commande</code> avec tuiles ou commande paramétrée, appelée à l'arrêt d'une commande périodique par <code>stop</code> : elle permet de remettre un relais, une sortie de charge ou un moteur à l'état bas avant l'envoi de <code>end</code>.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Exemples courts</h3>
+										<h4>Série calculée à partir de deux mesures physiques</h4>
+										<p>Si les séries 1 et 2 sont lues sur des broches et que la série 3 est une tension totale calculée, placez ceci entre les marqueurs de la zone <code>calculer_serie_3</code> (la fonction <code>float calculer_serie_3()</code> est déjà générée) :</p>
+<pre class="doc-code"><code>// mesure_serie_1 et mesure_serie_2 sont lues avant ce calcul
+return mesure_serie_1 + mesure_serie_2;</code></pre>
+
+										<h4>Tuile texte calculée</h4>
+										<p>Pour une tuile <code>texte</code> de clé <code>MSG</code> qui dépend de la tuile numérique <code>T1</code> lue sur une voie, le corps de la zone <code>calculer_MSG</code> peut être :</p>
+<pre class="doc-code"><code>if (!isfinite(mesure_T1)) {
+  return "";
 }
+if (mesure_T1 &lt; 20.0) {
+  return "Froid";
+}
+if (mesure_T1 &gt; 25.0) {
+  return "Chaud";
+}
+return "Correct";</code></pre>
+										<p>La fonction générée <code>String calculer_MSG()</code> renvoie <code>""</code> tant que la mesure n'est pas disponible ; l'interface affiche alors une valeur vide pour cette clé.</p>
 
-void loop() {
-    if (Serial.available()) {
-        String chaine = Serial.readString(); // Lecture de la commande
-        if (chaine == "allume") {
-            digitalWrite(ledPin, HIGH); // Allume la LED
-            Serial.println("LED allumée");
-        } else if (chaine == "eteint") {
-            digitalWrite(ledPin, LOW); // Éteint la LED
-            Serial.println("LED éteinte");
-        } else {
-            Serial.println("commande non reconnue"); // Réponse par défaut
-        }
+										<h4>Action de commande et arrêt périodique</h4>
+										<p>Pour une commande de code <code>chauffer</code> qui active un relais sur la broche 8 et une remise à l'état bas à l'arrêt, complétez les corps des zones <code>setup</code>, <code>action_chauffer</code> et <code>arreter_mesure</code> (les fonctions sont déjà générées) :</p>
+<pre class="doc-code"><code>// Zone « setup »
+pinMode(8, OUTPUT);
+
+// Zone « action_chauffer »
+digitalWrite(8, HIGH);
+
+// Zone « arreter_mesure »
+digitalWrite(8, LOW);</code></pre>
+
+										<h3>Conversion, publication et reprise</h3>
+										<ul>
+											<li>Les valeurs numériques finies sont publiées avec trois décimales sous la forme <code>CLÉ=valeur</code> ; les valeurs non finies (<code>NAN</code>) ne sont pas publiées et sont traitées comme absentes par l'interface. Les voyants sont traduits en <code>arret</code>, <code>marche</code> ou <code>alerte</code>, et les textes publiés par <code>publier_texte()</code>.</li>
+											<li>Lors d'une génération suivante, le code utilisateur est réinjecté par indice (<code>lire_serie_1</code>, <code>calculer_serie_1</code>, <code>lire_abscisse</code>, <code>calculer_abscisse</code>, etc.) ou par nom de fonction (<code>setup</code>, <code>attendre_declenchement</code>, <code>action_&lt;code&gt;</code>, etc.). Si le nombre de séries ou de commandes a changé, une confirmation est demandée : les zones en trop sont ignorées et les nouvelles séries utilisent le code par défaut.</li>
+											<li>Les lectures générées sont optimisées : chaque voie physique affecte sa variable de mesure puis la renvoie, par exemple <code>mesure_serie_1 = analogRead(PIN_SERIE_1) * VREF / ADC_MAX;</code> suivi de <code>return mesure_serie_1;</code>. Les variables <code>float mesure_serie_n = NAN;</code> et, en mode <code>point</code>, <code>float mesure_abscisse = NAN;</code> sont déclarées une fois pour toutes et suivent automatiquement la broche du formulaire.</li>
+											<li>Les commandes paramétrées ajoutent une variable globale <code>float &lt;variable&gt; = &lt;defaut&gt;;</code> et un parseur strict <code>lire_nombre()</code> (signe facultatif, un seul point décimal, au moins un chiffre, sans virgule ni notation scientifique). La branche <code>code:valeur</code> est testée avant les commandes simples, applique les bornes, affecte la variable, appelle <code>acquerir_mesures()</code> seulement si aucune acquisition périodique n'est active, répond <code>parametre recu</code>, puis appelle <code>action_&lt;code&gt;()</code>.</li>
+										</ul>
+									</section>
+
+									<section id="configuration" class="doc-section">
+										<h2>7. Configuration JSON de référence</h2>
+										<p>Une configuration JSON est un objet unique produit par l'onglet <strong>Configuration JSON</strong> ou par <strong>Fichier → Enregistrer la configuration…</strong>. Elle peut être chargée seule dans l'interface de mesures ou via le bloc <code>CONFIG_JSON_BEGIN</code> / <code>CONFIG_JSON_END</code> d'une esquisse. L'exemple ci-dessous est valide et illustre le mode <code>commande</code> avec ses cinq types de tuiles, une commande unique, une commande périodique et une commande paramétrée.</p>
+
+										<details class="doc-details">
+											<summary>Exemple complet de configuration JSON (mode commande)</summary>
+											<div class="doc-details-content">
+<pre class="doc-code"><code>{
+  "version": 2,
+  "mode": "commande",
+  "nom_sortie": "suivi_temperature",
+  "titre": "Suivi de température",
+  "precision": "3",
+  "car_par_ligne": "70",
+  "tableur": false,
+  "tableau_masjuscule": false,
+  "stop_possible": false,
+  "abscisse_is_saisie": true,
+  "axes": {
+    "x_grandeur": "t",
+    "x_unite": "s",
+    "y_grandeur": "T",
+    "y_unite": "°C"
+  },
+  "axe_x_point": ["", ""],
+  "commandes": [
+    {
+      "texte_bouton": "Mesurer",
+      "arduino": "mesure",
+      "mode": "unique"
+    },
+    {
+      "texte_bouton": "Suivre T",
+      "arduino": "suivre",
+      "mode": "periodique",
+      "intervalle_ms": 500
+    },
+    {
+      "texte_bouton": "Calibrer",
+      "arduino": "cal",
+      "mode": "unique",
+      "parametre": {
+        "libelle": "Référence",
+        "variable": "calibration",
+        "type": "nombre",
+        "unite": "V",
+        "defaut": "1.0",
+        "min": "0",
+        "max": "5",
+        "pas": "0.01"
+      }
     }
+  ],
+  "tuiles": [
+    {
+      "id": "tuile-1",
+      "cle": "T1",
+      "type": "valeur",
+      "titre": "Température",
+      "grandeur": "T",
+      "unite": "°C",
+      "arduino_pin": "A0",
+      "type_mesure": "tension",
+      "valeur": "21.5",
+      "precision": 1
+    },
+    {
+      "id": "tuile-2",
+      "cle": "T1",
+      "type": "graphe",
+      "titre": "Évolution de T",
+      "grandeur": "T",
+      "unite": "°C",
+      "arduino_pin": "A0",
+      "type_mesure": "tension",
+      "points_max": 300
+    },
+    {
+      "id": "tuile-3",
+      "cle": "P1",
+      "type": "jauge",
+      "titre": "Puissance",
+      "grandeur": "P",
+      "unite": "W",
+      "arduino_pin": "A1",
+      "type_mesure": "tension",
+      "valeur": "0",
+      "min": 0,
+      "max": 50,
+      "precision": 1
+    },
+    {
+      "id": "tuile-4",
+      "cle": "ETAT",
+      "type": "voyant",
+      "titre": "Chauffe",
+      "grandeur": "état",
+      "unite": "",
+      "arduino_pin": "8",
+      "type_mesure": "numerique",
+      "valeur": "arret"
+    },
+    {
+      "id": "tuile-5",
+      "cle": "MSG",
+      "type": "texte",
+      "titre": "Message",
+      "grandeur": "statut",
+      "unite": "",
+      "valeur": "Prêt"
+    }
+  ],
+  "series": [],
+  "arduino": {
+    "actif": true,
+    "nom": "suivi_temperature",
+    "vref": "5.0",
+    "adc_max": "1023",
+    "abscisse_pin": "",
+    "abscisse_type": "tension",
+    "duree": "10000",
+    "points": "100",
+    "rapide": false,
+    "declenchement_front": false
+  }
+}</code></pre>
+											</div>
+										</details>
+
+										<h3>Champs principaux</h3>
+										<ul>
+											<li><strong><code>mode</code></strong> : <code>point</code>, <code>temporel</code> ou <code>commande</code>. En modes <code>point</code> et <code>temporel</code>, les séries et les axes sont utilisés ; en mode <code>commande</code>, les tuiles et les commandes portent l'expérience.</li>
+											<li><strong><code>titre</code> et options d'affichage</strong> : titre de l'interface, <code>nom_sortie</code>, <code>precision</code>, <code>car_par_ligne</code>, <code>tableur</code>, <code>tableau_masjuscule</code>, <code>stop_possible</code> et <code>abscisse_is_saisie</code>. L'interface accepte aussi le nom <code>titre_graphe</code> pour le titre.</li>
+											<li><strong><code>commandes</code></strong> : chaque entrée contient <code>texte_bouton</code> et <code>arduino</code>, avec <code>mode</code> égal à <code>unique</code> (valeur par défaut) ou <code>periodique</code> accompagné de <code>intervalle_ms</code>. Une entrée avec <code>parametre</code> est forcément unique et définit <code>libelle</code>, <code>variable</code>, <code>type</code> (<code>nombre</code>), <code>unite</code>, <code>defaut</code>, et facultativement <code>min</code>, <code>max</code> et <code>pas</code>.</li>
+											<li><strong><code>series</code></strong> : en modes <code>point</code> et <code>temporel</code>, chaque série contient <code>grandeur</code>, <code>unite</code>, <code>arduino_pin</code> et <code>arduino_type</code>. Une broche vide indique une série calculée. Les axes sont décrits par <code>axes.x_grandeur</code>, <code>axes.x_unite</code>, <code>axes.y_grandeur</code> et <code>axes.y_unite</code> ; en mode <code>point</code>, <code>axe_x_point</code> contient l'abscisse sous la forme <code>[grandeur, unité]</code> et prime sur <code>axes</code> pour l'affichage de l'axe X.</li>
+											<li><strong><code>tuiles</code></strong> : chaque tuile possède un <code>id</code>, une <code>cle</code>, un <code>type</code>, un <code>titre</code>, une <code>grandeur</code>, une <code>unite</code>, une voie <code>arduino_pin</code>, un <code>type_mesure</code> facultatif (sauf pour <code>texte</code>, qui n'en a pas), une <code>valeur</code> initiale facultative, <code>min</code> et <code>max</code> pour une jauge, <code>points_max</code> pour un graphe et <code>precision</code> facultative. La clé <code>tuiles</code> elle-même est facultative : un mode <code>commande</code> sans tuile reste valide.</li>
+											<li><strong><code>arduino</code></strong> : réglages de l'esquisse. Le générateur actuel écrit toujours <code>"actif": true</code> pour rester compatible avec l'interface de mesures. Les anciens fichiers contenant <code>ouvrir_apres</code> ou <code>"actif": false</code> restent chargeables : <code>ouvrir_apres</code> est ignoré et <code>"actif": false</code> masque seulement la section Arduino du volet d'informations dans l'interface. <code>abscisse_pin</code>, <code>abscisse_type</code>, <code>duree</code>, <code>points</code>, <code>rapide</code> et <code>declenchement_front</code> règlent l'abscisse et l'acquisition temporelle.</li>
+										</ul>
+										<p>Les champs principaux sont décrits ci-dessus ; le <a href="mode_emploi.html">mode d'emploi</a> et les pages de démonstration du site complètent cette présentation. Le code source n'est pas publié publiquement : Web-Sciences est mis à disposition gratuitement selon la <a href="licence.html">licence propriétaire gratuite</a>.</p>
+									</section>
+
+									<section id="depannage" class="doc-section">
+										<h2>8. Dépannage et ressources</h2>
+
+										<h3>Problèmes fréquents</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Symptôme</th>
+														<th>Cause probable</th>
+														<th>Solution</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td>Le bouton <strong>Connecter</strong> est désactivé ou Web Serial est indisponible.</td>
+														<td>Le navigateur n'expose pas <code>navigator.serial</code>, ou la page n'a pas été ouverte dans un navigateur compatible.</td>
+														<td>Utiliser une version récente de Chrome ou d'Edge, puis cliquer sur <strong>Connecter</strong> pour choisir le port. En attendant, la démonstration, le chargement de fichiers et les thèmes restent utilisables.</td>
+													</tr>
+													<tr>
+														<td>Impossible d'ouvrir le port ou port introuvable.</td>
+														<td>Le port est utilisé par un autre programme (moniteur série de l'IDE Arduino, autre onglet, logiciel de terminal).</td>
+														<td>Fermer le moniteur série et les autres applications qui utilisent la carte, débrancher puis rebrancher l'USB si nécessaire, puis reconnecter.</td>
+													</tr>
+													<tr>
+														<td>L'esquisse ne compile pas dans l'IDE Arduino.</td>
+														<td>Code placé hors des zones utilisateur, signature de fonction modifiée, ou constante redéclarée.</td>
+														<td>Écrire uniquement entre les marqueurs <code>ZONE UTILISATEUR</code>, conserver les types <code>float</code> ou <code>String</code> attendus et ne pas redéfinir les constantes <code>PIN_*</code>, <code>VREF</code> ou <code>ADC_MAX</code>.</td>
+													</tr>
+													<tr>
+														<td>L'interface refuse un fichier <code>.ino</code> ou <code>.json</code>.</td>
+														<td>Le bloc <code>CONFIG_JSON_BEGIN</code> / <code>CONFIG_JSON_END</code> est absent ou incomplet, ou le JSON est illisible.</td>
+														<td>Régénérer l'esquisse ou la configuration avec le générateur actuel, puis recharger le fichier. Une esquisse non générée par l'outil ne contient pas la configuration embarquée.</td>
+													</tr>
+													<tr>
+														<td>Aucune réponse après un clic sur une commande.</td>
+														<td>Mauvaise carte ou mauvais port sélectionné, esquisse non téléversée, ou commande envoyée avec un format inattendu.</td>
+														<td>Vérifier le port et le téléversement ; la vitesse est fixée à 9600 bauds dans l'esquisse générée. En mode point, l'interface abandonne après 5 secondes sans réponse.</td>
+													</tr>
+													<tr>
+														<td>Le générateur refuse une clé ou une tuile.</td>
+														<td>Clé absente ou hors format, nature mélangée sur une même clé, tuile texte avec voie ou type de mesure.</td>
+														<td>Utiliser une clé de 1 à 8 lettres, chiffres ou soulignés ; réserver une clé à une seule nature (numérique, voyant ou texte) ; laisser voie et type de mesure vides pour un texte ; vérifier <code>min &lt; max</code> et <code>points_max</code>.</td>
+													</tr>
+													<tr>
+														<td>Une commande paramétrée répond <code>parametre invalide</code>.</td>
+														<td>Valeur non numérique, hors bornes, ou code inconnu.</td>
+														<td>Saisir un nombre décimal compris entre <code>min</code> et <code>max</code> ; l'interface convertit la virgule en point avant l'envoi. Vérifier que la variable C est valide et unique dans la configuration.</td>
+													</tr>
+													<tr>
+														<td>Les mesures temporelles ne s'affichent pas.</td>
+														<td>Acquisition non démarrée, ligne <code>end</code> absente ou nombre de valeurs différent du nombre de séries configurées.</td>
+														<td>Cliquer sur le bouton de démarrage, vérifier que l'esquisse envoie bien <code>t,valeur1,…</code> puis <code>end</code> et que le nombre de séries correspond à la configuration. Les valeurs non finies sont affichées comme absentes.</td>
+													</tr>
+													<tr>
+														<td>Un avertissement apparaît à la reprise d'une ancienne tuile texte.</td>
+														<td>La fonction <code>calculer_&lt;clé&gt;()</code> était numérique et son corps a été personnalisé.</td>
+														<td>La fonction devient <code>String calculer_&lt;clé&gt;()</code> : adapter le corps pour renvoyer une chaîne, par exemple <code>String(mesure_...)</code> ou un message. Le modèle par défaut <code>return NAN;</code> est migré automatiquement en <code>return "";</code>.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Ressources</h3>
+										<div class="doc-resources">
+											<div class="doc-resource">
+												<h3>Interface de mesures</h3>
+												<p>Version en ligne : <a target="_blank" href="https://www.web-sciences.fr/interface_web/">https://www.web-sciences.fr/interface_web/</a></p>
+												<p><a href="interface_web/">Ouvrir l'interface locale</a></p>
+											</div>
+											<div class="doc-resource">
+												<h3>Créateur d'interface</h3>
+												<p>Version en ligne : <a target="_blank" href="https://www.web-sciences.fr/cree_interface_mesure/">https://www.web-sciences.fr/cree_interface_mesure/</a></p>
+												<p><a href="cree_interface_mesure/">Ouvrir le générateur local</a></p>
+											</div>
+											<div class="doc-resource">
+												<h3>Ressources et exemples</h3>
+												<p>Retrouvez le <a href="mode_emploi.html">mode d'emploi</a>, les <a href="tutos.html">tutos vidéo</a>, les <a href="telechargement.html">programmes et notebooks</a> et les pages <a href="circuit_rc.html">Circuit RC</a>, <a href="celerite_us_1.html">Célérité des ultrasons</a> et <a href="mariotte.html">Loi de Mariotte</a>.</p>
+												<p>Le code source n'est pas publié ; Web-Sciences est utilisable gratuitement selon la <a href="licence.html">licence propriétaire gratuite</a>.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Ancienne API my_init</h3>
+												<p>La documentation historique de l'API JavaScript <code>my_init</code>, de son intégration dans un notebook ou un fichier HTML et des exemples Arduino associés est conservée dans <a href="documentation_my_init.html">documentation_my_init.html</a>.</p>
+												<p>Elle ne concerne pas les configurations et les esquisses produites par le générateur actuel.</p>
+											</div>
+										</div>
+
+										<h3>Utilisation dans un notebook</h3>
+										<p><code>source/web_sciences.py</code> expose <code>get_interface(configuration)</code>, <code>get_page(configuration)</code> et la classe <code>WebSciences</code>. La configuration est le même objet JSON que ci-dessus, fourni sous forme de dictionnaire, de chaîne JSON ou de chemin de fichier. <code>get_interface()</code> place l'interface complète dans une iframe autonome, avec les assets locaux inlinés et sans requête réseau.</p>
+<pre class="doc-code"><code>from IPython.display import HTML, display
+from web_sciences import get_interface
+
+config = {
+    "version": 2,
+    "mode": "point",
+    "titre": "Célérité des ultrasons dans l'air",
+    "axes": {
+        "x_grandeur": "d", "x_unite": "cm",
+        "y_grandeur": "Δt", "y_unite": "µs",
+    },
+    "commandes": [{"texte_bouton": "Mesure", "arduino": "mesure"}],
+    "series": [{"grandeur": "Δt", "unite": "µs"}],
 }
+
+display(HTML(get_interface(config)))
 </code></pre>
-<p class="marge_b_5">Dans cet exemple :</p>
-<ul class="marge_b_20">
-	<li>Une LED est connectée à la broche 13.</li>
-	<li>Les commandes <code>allume</code> et <code>eteint</code> contrôlent l'état de la LED.</li>
-	<li>Toute commande non reconnue génère un message d'erreur.</li>
-</ul>
+										<p><code>get_page(configuration)</code> renvoie la page complète sans iframe, pour l'enregistrer dans un fichier autonome. <code>WebSciences(configuration).affiche()</code> affiche l'interface dans le notebook. Web Serial reste disponible lorsque le notebook est servi en HTTPS et que le navigateur l'autorise ; l'ancienne API fondée sur le code JavaScript <code>my_init</code> n'est plus acceptée par <code>get_interface</code>.</p>
 
-<!-- Mode point -->
-<h3>2. Mode point</h3>
-<p>Le mode point réalise une mesure unique sur demande et renvoie la valeur mesurée. Par exemple&nbsp;:</p>
-<pre><code class="encadre">const int capteurPin = A0; // Capteur connecté à la broche analogique A0
-
-void setup() {
-    Serial.begin(9600);
-    delay(1);
-}
-
-void loop() {
-    if (Serial.available()) {
-        String chaine = Serial.readString();
-        if (chaine == "mesure") {
-            int valeurBrute = analogRead(capteurPin); // Lecture de la valeur
-            float tension = valeurBrute * (5.0 / 1023.0); // Conversion en volts
-            Serial.println(tension); // Envoie la mesure
-        }
-        else {
-            Serial.println("commande non reconnue");
-        }
-    }
-}</code></pre>
-
-<p>Ce code lit la valeur d'un capteur analogique sur la broche A0, la convertit en tension, et envoie la mesure via la liaison série.</p>
-
-<h3>3. Mode temporel</h3>
-<p>Le programme réalise des mesures périodiques à un intervalle fixe. Il transmet en continu les résultats au PC sous la forme d'une série temporelle.
-Voici un exemple pour deux capteurs connectés sur A0 et A1&nbsp;:</p>
-<pre><code class="encadre">#define TEMPS 10000 // Durée totale des mesures en ms (10 secondes)
-#define N_PTS 100   // Nombre total de points à mesurer
-	
-unsigned long t_total = TEMPS;
-unsigned long dt = t_total / N_PTS; // Intervalle de temps entre deux mesures en ms
-	
-// Définition des constantes pour le capteur
-const int capteurPin_0 = A0; // Capteur connecté à la broche analogique A0
-const int capteurPin_1 = A1; // Capteur connecté à la broche analogique A1
-	
-void setup() {
-    Serial.begin(9600);
-    pinMode(capteurPin, INPUT);
-    delay(1);
-}
-	
-void mesures() {
-    unsigned long temps_depart = millis();
-    unsigned long t_mesure;
-
-    while (millis() - temps_depart <= t_total) {
-        t_mesure = (millis() - temps_depart); // Temps écoulé depuis le début des mesures
-        int u0 = analogRead(capteurPin_0); // Lecture de la valeur brute du capteur 0
-        float C_0 = u0 * ... // Conversion capteur_0
-        int u1 = analogRead(capteurPin_1); // Lecture de la valeur brute du capteur 1
-        float C_1 = u1 * ... // Conversion capteur_1
-        // Envoi des séries
-        Serial.println(String(t_mesure) + "," + String(C_0) + "," + String(C_1));
-        // Délai personnalisé pour respecter le temps entre deux mesures
-        while ((millis() - temps_depart) - t_mesure < dt) {}
-    }
-    // ne pas oublier d'envoyer le mot "end"
-    Serial.println("end");
-}
-	
-void loop() {
-    if (Serial.available()) {
-        String chaine = Serial.readString();
-        if (chaine == "mesures") {
-            mesures(); 	
-        } else {
-            String message = "commande non reconnue";
-            Serial.println(message);
-        }
-    }
-}</code></pre>
-
-	<h4>Explications :</h4>
-	<p class="marge_b_5"><strong>Macros définies :</strong></p>
-	<ul class="marge_b_20">
-	  <li><code>#define TEMPS</code> : Durée totale des mesures (modifiable selon les besoins).</li>
-	  <li><code>#define N_PTS</code> : Nombre de points à mesurer.</li>
-	</ul>
-	<p class="marge_b_5"><strong>Initialisation :</strong></p>
-	<ul class="marge_b_20">
-		<li><code>dt = t_total / N_PTS</code> : Calcule l'intervalle de temps entre deux mesures.</li>
-	</ul>
-
-	<p class="marge_b_5"><strong>Fonction <code>mesures</code> :</strong></p>
-	<ul class="marge_b_20">	
-		<li>Envoie les données sous forme de séries temporelles (temps écoulé + valeur mesurée).</li>
-	  	<li>Garantit un espacement constant entre les mesures avec une boucle d'attente contrôlée.</li>
-	</ul>
-
-	<p class="marge_b_5"><strong>Boucle principale (<code>loop</code>) :</strong></p>
-	<ul class="marge_b_20">
-	  <li>Attente d'une commande sur la liaison série.</li>
-	  <li>La commande<code>"mesures"</code> lancent la série de mesures.</li>
-	  <li>Toute commande non reconnue retourne un message d'erreur.</li>
-	</ul>
-	<p>Cette structure rend le programme flexible pour différents types de mesures et optimise la précision des mesures temporelles.</p>
-	
-	<h3>4. Un cas particuliers : le mode <code>temporel rapide</code></h3>
-	<p>Le programme ci-dessous effectue des mesures rapides de tensions aux bornes d'un circuit RC et aux bornes du condensateur.
-	La constante de temps du circuit RC est faible et la durée d'acquisition est courte (600ms). De façon à être rapide, le programme doit
-	stocker les séries pendant les mesures pour les envoyer en bloc par la liaison série à la fin des mesures.</p>
-	<pre><code class="encadre">#define TEMPS 650
-#define N_PTS 75
-		
-const int pin_led_condo = 3;
-const int nb = N_PTS;
-unsigned long t_total = TEMPS;
-unsigned long temps[nb];
-int mesures[nb][2];
- 
-void setup() {
-    for (int i=0; i&lt;nb; i++)
-        temps[i] = -1;
-    t_total = t_total * 1000;
-    pinMode(pin_led_condo, OUTPUT);
-    digitalWrite(pin_led_condo, LOW);
-    Serial.begin(9600);
-    delay(1);
-}
-		
-void get_mesures(int command) {
-    int n = 0;
-    unsigned long dt = t_total / (N_PTS-1); 
-    unsigned long temps_depart = micros();
-    unsigned long t = temps_depart;
-    if (command == 1) {
-        digitalWrite(pin_led_condo, HIGH); 
-    }
-    else {
-        digitalWrite(pin_led_condo, LOW); 
-    }
-    while (t - temps_depart &lt;= t_total) {
-        temps[n] = (micros() - temps_depart); // t en µs
-        mesures[n][0] = analogRead(A0);
-        mesures[n][1] = analogRead(A1);
-        //un delai personnalisé pour optimiser la rapidité
-        while ((micros() - temps_depart) - long(n*dt) &lt;= dt) {}
-        n = n + 1;
-        t = micros();
-    }
-}
-
-void envoie_mesures() {
-    int n = 0;
-    for(int i=0 ; i&lt;nb; i++) {
-        if (temps[i] != -1) {
-            // le temps est convertit en ms pour compatibilité avec le programe de charge lente condo.ino
-            Serial.println(String(float(temps[i])/1000) + "," + String(mesures[i][0]*5.0/1023) + "," + String(mesures[i][1]*5.0/1023));
-            n = n+1;
-    	}
-    	delay(1);
-    }
-}	
-
-void loop() {
-    if (Serial.available()) {
-        String chaine = Serial.readString();
-        if (chaine=="charge") {
-            get_mesures(1);
-            envoie_mesures();
-            Serial.println("end");    
-        }
-        else if (chaine=="decharge") {
-            get_mesures(0);
-            envoie_mesures();
-            Serial.println("end");
-        }
-        else {
-            Serial.println("commande non reconnue");
-        }
-    }   
-}</code></pre>
-	
-		<h4>Explication détaillée du programme</h4>
-	
-		<p>Ce programme permet de mesurer rapidement les tensions aux bornes d’un circuit RC (résistance et condensateur) ainsi qu'aux bornes du condensateur, avec une acquisition rapide et une transmission des données en bloc une fois l'acquisition terminée.</p>
-	
-		<h4>a. Déclaration des constantes et des variables globales</h4>
-		<ul class="marge_b_20">
-			<li><strong>Macros :</strong>
-				<ul>
-					<li><code>#define TEMPS 650</code> : La durée totale des mesures est fixée à <strong>650 ms</strong>.</li>
-					<li><code>#define N_PTS 75</code> : Le nombre de points à mesurer est fixé à <strong>75</strong>.</li>
-				</ul>
-			</li>
-			<li><strong>Broches utilisées :</strong>
-				<ul>
-					<li><code>pin_led_condo</code> : Applique la tension aux bornes du circuit. Permet de réaliser les différentes
-						phases de charge et de décharge.</li>
-					<li><code>A0</code> : Entrée analogique pour mesurer la tension aux bornes du générateur.</li>
-					<li><code>A1</code> : Entrée analogique pour mesurer la tension aux bornes du condensateur.</li>
-				</ul>
-			</li>
-			<li><strong>Tableaux :</strong>
-				<ul>
-					<li><code>temps[nb]</code> : Stocke les instants (en microsecondes) où les mesures sont effectuées.</li>
-					<li><code>mesures[nb][2]</code> : Stocke les valeurs analogiques des tensions mesurées (colonne 0 pour <code>A0</code> et colonne 1 pour <code>A1</code>).</li>
-				</ul>
-			</li>
-		</ul>
-	
-		<h4>b. Fonction <code>setup()</code></h4>
-		<ul class="marge_b_20">
-			<li>Initialise les tableaux <code>temps</code> à <code>-1</code>.</li>
-			<li>Convertit <code>t_total</code> en microsecondes pour une meilleure précision.</li>
-			<li>Initialise la communication série avec une vitesse de transmission de <strong>9600 bauds</strong>.</li>
-		</ul>
-	
-		<h4>3. Fonction <code>get_mesures()</code></h4>
-		<ul class="marge_b_20">
-			<li><strong>Objectif :</strong> Effectuer les mesures à intervalle régulier et les stocker.</li>
-			<li><strong>Paramètre :</strong>
-				<ul>
-					<li><code>command</code> : Détermine si la mesure correspond à une <strong>charge</strong> (<code>1</code>) ou une <strong>décharge</strong> (<code>0</code>).</li>
-				</ul>
-			</li>
-			<li><strong>Déroulement :</strong>
-				<ul>
-					<li>Calcule l'intervalle entre deux mesures : <code>dt = t_total / (N_PTS - 1)</code> (en microsecondes).</li>
-					<li>Effectue les mesures dans une boucle :
-						<ul>
-							<li>Stocke l'instant courant dans <code>temps[n]</code>.</li>
-							<li>Mesure les tensions analogiques et les enregistre dans <code>mesures[n][0]</code> et <code>mesures[n][1]</code>.</li>
-							<li>Utilise une boucle d'attente pour garantir un espacement constant entre les mesures.</li>
-						</ul>
-					</li>
-				</ul>
-			</li>
-		</ul>
-	
-		<h4>4. Fonction <code>envoie_mesures()</code></h4>
-		<ul class="marge_b_20">
-			<li><strong>Objectif :</strong> Envoyer les données mesurées en bloc via la liaison série.</li>
-			<li><strong>Déroulement :</strong>
-				<ul>
-					<li>Parcourt les tableaux <code>temps</code> et <code>mesures</code>.</li>
-					<li>Convertit les temps en millisecondes pour compatibilité avec d'autres programmes.</li>
-					<li>Convertit les mesures analogiques en tensions réelles (valeurs entre 0 et 5 V).</li>
-					<li>Envoie chaque ligne au format CSV : <code>&lt;temps(ms)&gt;,&lt;tension_A0(V)&gt;,&lt;tension_A1(V)&gt;</code>.</li>
-				</ul>
-			</li>
-		</ul>
-	
-		<h4>5. Fonction <code>loop()</code></h4>
-		<ul class="marge_b_20">
-			<li><strong>Objectif :</strong> Réagir aux commandes reçues via la liaison série.</li>
-			<li><strong>Déroulement :</strong>
-				<ul>
-					<li>Attente d'une commande (<code>charge</code> ou <code>decharge</code>).</li>
-					<li>Appelle <code>get_mesures()</code> en fonction de la commande reçue puis et <code>envoie_mesures()</code>.</li>
-					<li>Envoie un message <code>"end"</code> à la fin des mesures.</li>
-					<li>Gère les commandes inconnues avec un message d'erreur.</li>
-				</ul>
-			</li>
-		</ul>
-	
-		<h4>Optimisations pour la rapidité</h4>
-		<ul class="marge_b_20">
-			<li><strong>Stockage local des données pendant la mesure :</strong> Les mesures sont stockées dans les tableaux et envoyées après l'acquisition, ce qui minimise le temps d'attente.</li>
-			<li><strong>Conversion des temps en millisecondes :</strong> Facilite la compatibilité avec d'autres programmes tout en conservant la précision.</li>
-			<li><strong>Attente optimisée entre les mesures :</strong> La boucle d'attente assure une précision temporelle en microsecondes.</li>
-		</ul>
-	
-		<h4>Points forts de ce programme</h4>
-		<ul class="marge_b_20">
-			<li><strong>Rapidité :</strong> L'utilisation de <code>micros()</code> pour mesurer le temps permet une grande précision temporelle.</li>
-			<li><strong>Flexibilité :</strong> Gère deux phases (charge et décharge) et peut facilement être adapté pour d'autres configurations.</li>
-			<li><strong>Transmission efficace :</strong> Les données sont transmises en bloc, évitant les interruptions pendant l'acquisition.</li>
-		</ul>
-	
-		<p>Ce script est parfaitement adapté pour des situations nécessitant des mesures rapides et peut-être modifié facilement.</p>
-	
-							
-							</div>
+										<div class="doc-footer-cta">
+											<h2>Prêt à créer votre interface ?</h2>
+											<p>Décrivez votre expérience dans le générateur, générez l'esquisse Arduino, puis retrouvez vos mesures dans l'interface Web-Sciences.</p>
+											<ul class="actions doc-actions">
+												<li><a href="cree_interface_mesure/" class="button primary large">Créer mon interface</a></li>
+												<li><a href="interface_web/" class="button large">Ouvrir l'interface de mesures</a></li>
+											</ul>
+										</div>
+									</section>
+								</div>
 						</div>
 					</div>
 
@@ -595,6 +879,7 @@ void loop() {
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -644,13 +929,13 @@ void loop() {
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
 		
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>
@@ -659,14 +944,11 @@ void loop() {
 			</div>
 
 		<!-- Scripts -->
-		<script src="assets/js/jquery.min.js"></script>
-		<script src="assets/js/browser.min.js"></script>
-		<script src="assets/js/breakpoints.min.js"></script>
-		<script src="assets/js/util.js"></script>
-		<script src="assets/js/main.js"></script>
-		<!-- Inclusion du script Highlight.js -->
-		<script src="assets/js/highlight.min.js"></script>
-		<script>hljs.highlightAll();</script>	
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
 
 	</body>
 </html>

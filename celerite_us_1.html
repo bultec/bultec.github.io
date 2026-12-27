@@ -10,11 +10,8 @@
 		<meta name="keywords" content="physique,chimie,lyc&eacute;e,lycee,Arduino,interface,mesure,mesures,laboratoire,labo,web_sciences.py,
 		web-sciences,duinolabo,&eacute;ducation,bac,lyc&eacute;e,enseignement,spécialité,premi&egrave;re,terminale,scientifique">
 		<link rel="stylesheet" href="assets/css/code.css">
-		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/style.css" />
-		<link href="assets/css/webardu.css" rel="stylesheet"/>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	</head>
 	<body class="is-preload">
 
@@ -29,10 +26,12 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
@@ -76,29 +75,24 @@
 									<p>Voir à cet effet les commentaires dans le code source du script
 										<a href="programmes/capteur_us/capteur_us.ino">capteur_us.ino</a></p>
 									<hr />	
-									<h3>Code <em>Javascript</em></h3>
-									<p>Le code <em>javascript</em>:
-									<ul style="margin-top:3px;">
-										<li>fonctionne en mode <code>point</code> :
-											<pre><code class="javascript encadre"> mode = "point";</code></pre></li>
-										<li>envoie la commande <code>mesure</code> lorsque l'utilisateur clique sur le bouton <code>mesure</code>:
-										<pre><code class="javascript encadre">commandes = [{texte_bouton:"Mesure", arduino:"mesure"}];</code></pre></li>
-										<li>attend une mesure de la durée aller retour du signal ultrasonore:
-										<pre><code class="javascript encadre">series = [{grandeur: "Δt", unite: "µs"}];</code></pre></li>
-										<li>place sur le graphique le point de coordonnées (d, Δt) où <em>d</em> est la distance capteur-écran
-											saisie par l'utilisateur <pre><code class="javascript encadre">axes = [{grandeur: "d", unite: "cm"}, {grandeur: "Δt", unite: "µs"}];</code></pre></li>
-									</ul>	
+									<h3>Configuration de l'interface</h3>
+									<p>La démo ci-dessous charge l'interface de mesures avec la configuration prédéfinie
+									<code>?demo=celerite_us_1</code>. Elle correspond à l'extrait de configuration JSON suivant,
+									que vous pouvez retrouver dans l'onglet <strong>Données</strong> de l'interface ou recréer avec le
+									<a href="cree_interface_mesure/">créateur d'interface</a> (voir la
+									<a href="documentation.html#configuration">documentation de la configuration JSON</a>).</p>
+<pre><code class="json encadre">{
+  "version": 2,
+  "mode": "point",
+  "titre": "Célérité des ultrasons dans l'air",
+  "axes": {"x_grandeur": "d", "x_unite": "cm", "y_grandeur": "Δt", "y_unite": "µs"},
+  "axe_x_point": ["d", "cm"],
+  "abscisse_is_saisie": true,
+  "commandes": [{"texte_bouton": "Mesure", "arduino": "mesure"}],
+  "series": [{"grandeur": "Δt", "unite": "µs", "arduino_pin": "4", "arduino_type": "duree"}]
+}</code></pre>
 
-									<p>Le code <em>Javascript</em> complet est le suivant :</p>
-
-<pre><code class="javascript encadre">mode = "point";
-commandes = [{texte_bouton:"Mesure", arduino:"mesure"}];
-series = [{grandeur: "Δt", unite: "µs"}];
-titre_graphe = "Célérité des ultrasons dans l'air";
-axes = [{grandeur: "d", unite: "cm"}, {grandeur: "Δt", unite: "µs"}];
-</code></pre>
-
-<p>Le code complet à insérer dans une cellule <em>Jupyter</em></p>
+<p>Le code complet à insérer dans une cellule <em>Jupyter</em> avec la bibliothèque <code>web_sciences.py</code> historique :</p>
 
 <pre><code class="python encadre">from web_sciences import WebSciences
 	
@@ -113,57 +107,40 @@ axes = [{grandeur: "d", unite: "cm"}, {grandeur: "Δt", unite: "µs"}];
 interface = WebSciences(my_init)
 interface.affiche()
 </code></pre>
+							<p>La bibliothèque actuelle <code>web_sciences.py</code> et son API <code>get_interface(configuration)</code> sont décrites dans la <a href="documentation.html">documentation</a>.</p>
 							
 								<hr />
 								<h3>Exemple d'éxécution</h3>
-								<p><span class="image main"><img src="images/ultrasons_ponctuel_2.png" style="max-width:949px;"><span class="image main"></p>								
+								<p><span class="image main"><img src="images/ultrasons_ponctuel_2.png" style="max-width:949px;"></span></p>
 								<hr />
 								<h3>Démo en ligne</h3>
 								<ul>
 									<li>Télécharger le script <a href="programmes/capteur_us/capteur_us.ino">capteur_us.ino</a> en cliquant sur le lien.</li>
 									<li>Téléverser ce script dans la carte à l'aide de l'IDE <em>Arduino</em>.</li>
 									<li>Relier le capteur <em>US Grove</em> au pin 4 de la carte.</li>
-									<li>Cliquer sur le bouton <em>Connexion</em> ci-dessous et sélectionner le port correspondant à la carte.</li>
-									<li>Placer le capteur à une distance <em>d = 10 cm </em> de l'écran (voir image ci-dessus).</li>
-									<li>Cliquer sur le bouton <em>mesure</em>. La carte effectue une mesure de la durée aller retour de l'onde ultrasonore
-										émise par le capteur. Cette valeur est transmises par la liaison série.</li>
-									<li>Le script affiche le point de coordonnées (d, Δt) sur le graphe <em>Δt = f(d)</em>.</li>
+									<li>Cliquer sur le bouton <strong>Connecter</strong> en haut de l'interface et sélectionner le port correspondant à la carte.</li>
+									<li>Placer le capteur à une distance <em>d = 10 cm </em> de l'écran (voir image ci-dessus) et saisir cette valeur dans le champ d'abscisse de la barre supérieure.</li>
+									<li>Cliquer sur le bouton <strong>Mesure</strong>. La carte effectue une mesure de la durée aller retour de l'onde ultrasonore
+										émise par le capteur. Cette valeur est transmise par la liaison série.</li>
+									<li>L'onglet <strong>Graphique</strong> affiche le point de coordonnées (d, Δt) sur le graphe <em>Δt = f(d)</em>.</li>
 									<li>Renouveler l'opération pour <em>d</em> variant de <em>20 cm</em> à <em>90 cm</em> par pas de <em>10 cm</em>.</li>
-									<li>Cliquer sur le bouton <em>Copie presse papier</em> pour récupérer les données dans le presse papier.
-									Dans cet exemple, les données sont formatées sous forme de tableaux python. Il est cependant possible 
-									d'obtenir un formatage compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em> en
-								cochant la case ci-dessous.</li>
+									<li>Le bouton <strong>Suppr. dernier point</strong> permet de retirer la dernière mesure si elle est erronée.</li>
+									<li>Cliquer sur <strong>Copier Python</strong> pour récupérer les données sous forme de listes Python,
+									ou sur <strong>Copier tableur</strong> pour un format compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em>.
+									Les onglets <strong>Tableau</strong> et <strong>Données</strong> permettent de consulter les mesures et la configuration.</li>
 								</ul>
-														
-								<form class="my_form">
-									<input type="checkbox" id="tableur_case" name="tableur_case" value="">
-									<label for="tableur_case">Cocher cette case pour obtenir les données au format tableur (Régressi par exemple)</label>
-									<code class="code_special">tableur = <span id="id_tableur_boolean">false</span>;</code>
-								</form>
-							
-								<div class="menu" id="id_menu">
-									<div id="id_boutons_commandes">
-									  <button class="rouge" id="id_button_connexion">Connexion</button>
-									</div>
+
+								<div class="demo-interface">
+									<iframe src="interface_web/index.html?demo=celerite_us_1"
+										title="Interface de mesures — célérité des ultrasons, mesure point par point"
+										loading="lazy" allow="serial; clipboard-write"></iframe>
+									<p class="demo-interface-secours">
+										<a href="interface_web/index.html?demo=celerite_us_1" target="_blank" rel="noopener">Ouvrir l'interface dans un nouvel onglet</a>
+									</p>
 								</div>
-								<div class="image" style="width:95%;"><canvas id="myChart"></canvas></div>
-								<p id="id_resultat"></p>
-								<script src="assets/js/webardu_demo_ultrasons_1.js"></script>
-								<script>
-								const checkbox = document.getElementById("tableur_case");
-								checkbox.addEventListener("change", function () {
-									if (checkbox.checked) {
-										document.getElementById("id_tableur_boolean").textContent = "true";
-										tableur = true;
-									} else {
-										document.getElementById("id_tableur_boolean").textContent = "false";
-										tableur = false;
-									}
-								});	
-								</script>	
 								<p>Le traitement des données permet de tracer le graphe <em>Δt = f(d)</em>, de le modéliser
 									et de déterminer la célérité des ultrasons dans l'air (voir le notebook ci-dessous).</p>
-								<p><span class="image main"><img src="images/ultrasons_ponctuel_3.png" style="max-width:689px;"><span class="image main"></p>	
+								<p><span class="image main"><img src="images/ultrasons_ponctuel_3.png" style="max-width:689px;"></span></p>
 
 								<h3>Liens</h3>
 								<ul>
@@ -202,6 +179,7 @@ interface.affiche()
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -251,13 +229,13 @@ interface.affiche()
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
 		
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>

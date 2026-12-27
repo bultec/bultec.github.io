@@ -3,43 +3,49 @@
 
     <url>
         <loc>https://www.web-sciences.fr/celerite_us_1.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/celerite_us_2.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/circuit_rc.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/demo_commande.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/demo_point.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/demo_temporel.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/documentation.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
+    </url>
+    <url>
+        <loc>https://www.web-sciences.fr/documentation_my_init.html</loc>
+        <lastmod>2026-12-25</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
@@ -63,25 +69,31 @@
     </url>
     <url>
         <loc>https://www.web-sciences.fr/index.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
+        <loc>https://www.web-sciences.fr/licence.html</loc>
+        <lastmod>2026-12-25</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
         <loc>https://www.web-sciences.fr/mariotte.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/mode_emploi.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/newton.html</loc>
-        <lastmod>2025-01-25</lastmod>
+        <lastmod>2026-12-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
@@ -90,6 +102,12 @@
         <lastmod>2025-01-25</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
+    </url>
+    <url>
+        <loc>https://www.web-sciences.fr/tutos.html</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
     </url>
     <url>
         <loc>https://www.web-sciences.fr/vide.html</loc>

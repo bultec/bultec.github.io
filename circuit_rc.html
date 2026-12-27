@@ -12,8 +12,6 @@
 		<link rel="stylesheet" href="assets/css/code.css">
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/style.css" />
-		<link href="assets/css/webardu.css" rel="stylesheet"/>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	</head>
 	<body class="is-preload">
 
@@ -28,10 +26,12 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
@@ -84,24 +84,35 @@
 									<p>Le programme:</p>
 									<ul>
 										<li>attend l'arrivée d'une commande (<code>charge</code> ou <code>decharge</code>) sur 
-											la liaison série et réagit en conséquence:</li>mm
+											la liaison série et réagit en conséquence :</li>
 										<li>si la commande est <code>charge</code>, il place le pin 3 à l'état haut et effectue
 											la série de mesure. Chaque mesure est envoyée sur la liaison série juste après sa réalisation. la série se termine par l&#39;envoi du mot <code>end</code>.</li>
 										<li>si la commande est <code>decharge</code>, il place le pin 3 à l'état bas  et effectue la
 											série de mesures comme précédement.</li>
 									</ul>
 								<hr />	
-								<h3>Code javascript</h3>
-								<p>Le programme <em>javascript</em> à utiliser est le suivant :</p>
-<pre><code class="javascript encadre">mode = &quot;temporel&quot;;
-commandes = [{texte_bouton:&quot;Charge&quot;, arduino:&quot;charge&quot;},
-             {texte_bouton:&quot;Décharge&quot;, arduino:&quot;decharge&quot;}];
-series = [{grandeur: &quot;Uc&quot;, unite: &quot;V&quot;}, {grandeur: &quot;E&quot;, unite: &quot;V&quot;}];
-titre_graphe = &quot;Circuit RC&quot;;
-axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quot;, unite: &quot;V&quot;}];
-</code></pre>
+								<h3>Configuration de l'interface</h3>
+								<p>La démo ci-dessous charge l'interface de mesures avec la configuration prédéfinie
+								<code>?demo=circuit_rc</code>. Elle correspond à l'extrait de configuration JSON suivant,
+								que vous pouvez retrouver dans l'onglet <strong>Données</strong> de l'interface ou recréer avec le
+								<a href="cree_interface_mesure/">créateur d'interface</a> (voir la
+								<a href="documentation.html#configuration">documentation de la configuration JSON</a>).</p>
+<pre><code class="json encadre">{
+  "version": 2,
+  "mode": "temporel",
+  "titre": "Circuit RC",
+  "axes": {"x_grandeur": "t", "x_unite": "ms", "y_grandeur": "U", "y_unite": "V"},
+  "commandes": [
+    {"texte_bouton": "Charge", "arduino": "charge"},
+    {"texte_bouton": "Décharge", "arduino": "decharge"}
+  ],
+  "series": [
+    {"grandeur": "Uc", "unite": "V", "arduino_pin": "A0", "arduino_type": "tension"},
+    {"grandeur": "E", "unite": "V", "arduino_pin": "A1", "arduino_type": "tension"}
+  ]
+}</code></pre>
 
-<p>Le code complet à insérer dans une cellule <em>Jupyter</em></p>
+<p>Le code complet à insérer dans une cellule <em>Jupyter</em> avec la bibliothèque <code>web_sciences.py</code> historique :</p>
 
 <pre><code class="python encadre">from web_sciences import WebSciences
 
@@ -117,6 +128,7 @@ axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quo
 interface = WebSciences(my_init)
 interface.affiche()
 </code></pre>
+							<p>La bibliothèque actuelle <code>web_sciences.py</code> et son API <code>get_interface(configuration)</code> sont décrites dans la <a href="documentation.html">documentation</a>.</p>
 							<p>Ce code :</p>						
 								<ul>
 									<li>envoie une commande parmi <code>charge</code> ou <code>decharge</code> ou sur la liaison série.</li>
@@ -132,46 +144,27 @@ interface.affiche()
 									<li>Télécharger le script <a href="programmes/circuit_rc/circuit_rc.ino">circuit_rc.ino</a> en cliquant sur le lien.</li>
 									<li>Téléverser ce script dans la carte à l'aide de l'IDE <em>Arduino</em>.</li>
 									<li>Réaliser le montage décrit ci-dessus (les leds ne sont pas obligatoires).</li>
-									<li>Cliquer sur le bouton <em>Connexion</em> ci-dessous et sélectionner le port correspondant à la carte.</li>
-									<li>Cliquer sur le bouton <em>Charge</em>. La carte effectue 50 points de mesure des tensions <em>E</em> et  
+									<li>Cliquer sur le bouton <strong>Connecter</strong> en haut de l'interface et sélectionner le port correspondant à la carte.</li>
+									<li>Cliquer sur le bouton <strong>Charge</strong> (ou <strong>Décharge</strong>). La carte effectue 50 points de mesure des tensions <em>E</em> et
 									<em>u<sub>c</sub></em> en une durée de 7.0 secondes. Les données sont transmises par la liaison série.</li>
-									<li>Le script affiche les données reçues sur un graphe <em>U = f(t)</em>.</li>
-									<li>Cliquer sur le bouton <em>Copie presse papier</em> pour récupérer les données dans le presse papier.
-									Dans cet exemple, les données sont formatées sous forme de tableaux python. Il est cependant possible 
-									d'obtenir un formatage compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em> en
-								cochant la case ci-dessous.</li>
+									<li>L'onglet <strong>Graphique</strong> affiche les données reçues sur un graphe <em>U = f(t)</em>.</li>
+									<li>Cliquer sur <strong>Copier Python</strong> pour récupérer les données sous forme de listes Python,
+									ou sur <strong>Copier tableur</strong> pour un format compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em>.
+									Les onglets <strong>Tableau</strong> et <strong>Données</strong> permettent de consulter les mesures et la configuration.</li>
 								</ul>
-														
-								<form class="my_form">
-									<input type="checkbox" id="tableur_case" name="tableur_case" value="">
-									<label for="tableur_case">Cocher cette case pour obtenir les données au format tableur (Régressi par exemple)</label>
-									<code class="code_special">tableur = <span id="id_tableur_boolean">false</span>;</code>
-								</form>
 								
-								<div class="menu" id="id_menu">
-									<div id="id_boutons_commandes">
-									  <button class="rouge" id="id_button_connexion">Connexion</button>
-									</div>
+								<div class="demo-interface">
+									<iframe src="interface_web/index.html?demo=circuit_rc"
+										title="Interface de mesures — exemple du circuit RC"
+										loading="lazy" allow="serial; clipboard-write"></iframe>
+									<p class="demo-interface-secours">
+										<a href="interface_web/index.html?demo=circuit_rc" target="_blank" rel="noopener">Ouvrir l'interface dans un nouvel onglet</a>
+									</p>
 								</div>
-								<div class="image" style="width:95%;"><canvas id="myChart"></canvas></div>
-								<p id="id_resultat"></p>
-								<script src="assets/js/webardu_circuit_rc.js"></script>
-								<script>
-								const checkbox = document.getElementById("tableur_case");
-								checkbox.addEventListener("change", function () {
-									if (checkbox.checked) {
-										document.getElementById("id_tableur_boolean").textContent = "true";
-										tableur = true;
-									} else {
-										document.getElementById("id_tableur_boolean").textContent = "false";
-										tableur = false;
-									}
-								});	
-								</script>	
 
 								<p>Le traitement des données permet de tracer les graphes <em>uc = f(t), ur=f(t), E=f(t)</em>, de les modéliser
 									et de déterminer la constante de temps du circuit (voir le notebook ci-dessous).</p>
-								<p><span class="image main"><img src="images/circuit_rc4.png" style="max-width:593px;"><span class="image main"></p>	
+								<p><span class="image main"><img src="images/circuit_rc4.png" style="max-width:593px;"></span></p>
 
 								<h3>Liens</h3>
 								<ul>
@@ -219,6 +212,7 @@ interface.affiche()
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -268,13 +262,13 @@ interface.affiche()
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
 		
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>

@@ -1,19 +1,16 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="fr">
 	<head>
-		<title>Web Sciences - Mesures Arduino</title>
+		<title>Web Sciences - Mode d'emploi</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="Robots" content="all">
 		<meta name="author" content="Philippe Campion">
-		<meta name="description" content="Mesures physiques et chimiques à l'aide d'une carte Arduino">
+		<meta name="description" content="Mode d'emploi de Web-Sciences : créer une interface, générer et téléverser l'esquisse Arduino, charger la configuration et mesurer dans le navigateur.">
 		<meta name="keywords" content="physique,chimie,lyc&eacute;e,lycee,Arduino,interface,mesure,mesures,laboratoire,labo,web_sciences.py,
 		web-sciences,duinolabo,&eacute;ducation,bac,lyc&eacute;e,enseignement,spécialité,premi&egrave;re,terminale,scientifique">
-		<link rel="stylesheet" href="assets/css/code.css">
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<link href="assets/css/webardu.css" rel="stylesheet"/>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<link rel="stylesheet" href="assets/css/documentation.css" />
 	</head>
 	<body class="is-preload">
 
@@ -28,224 +25,296 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
 							<!-- Content -->
-								<div>							
-									<header class="main">
-										<h1></h1>
+								<div class="doc">
+									<header class="main doc-hero">
+										<p class="doc-kicker">Prise en main</p>
 										<h1>Mode d'emploi</h1>
-										<p>Ce mode d'emploi précise comment utiliser la bibliothèque Web-Sciences pour transformer une carte Arduino en une interface de mesure.</p>
+										<p class="doc-lead">De la description de l'expérience à la récupération des mesures : suivez quatre étapes pour utiliser Web-Sciences dans le navigateur, sans installation ni développement web.</p>
+										<ul class="actions doc-actions">
+											<li><a href="cree_interface_mesure/" class="button primary large">Créer mon interface</a></li>
+											<li><a href="interface_web/" class="button large">Ouvrir l'interface de mesures</a></li>
+										</ul>
+										<ul class="doc-meta">
+											<li>Chrome ou Edge récents pour Web Serial</li>
+											<li>Aucun serveur local nécessaire</li>
+											<li>Configuration embarquée dans l'esquisse</li>
+										</ul>
 									</header>
-									<h2 style="margin-bottom:10px;">I. Configuration et préparation de l'environnement <em>Web-Sciences</em></h2>
-                                    <p>Pour utiliser efficacement la bibliothèque <em>Web-Sciences</em> et transformer votre carte <em>Arduino</em>
-										en une interface de mesure, suivez ces étapes détaillées.<p></p>	
-									<section id="arduino">
-										<h3>1. Préparer et téléverser le code Arduino</h3>
-										<ol>
-											<li>Choisissez ou créez un programme Arduino :</li>
+
+									<nav class="doc-toc" aria-label="Sommaire">
+										<h2>Sommaire</h2>
+										<ol class="doc-toc-list">
+											<li><a href="#avant"><span class="doc-toc-num">1</span>Avant de commencer</a></li>
+											<li><a href="#creer"><span class="doc-toc-num">2</span>Créer l'interface</a></li>
+											<li><a href="#esquisse"><span class="doc-toc-num">3</span>Générer et téléverser l'esquisse</a></li>
+											<li><a href="#connecter"><span class="doc-toc-num">4</span>Charger et connecter la carte</a></li>
+											<li><a href="#mesurer"><span class="doc-toc-num">5</span>Mesurer et récupérer les résultats</a></li>
+											<li><a href="#depannage"><span class="doc-toc-num">6</span>Dépannage et ressources</a></li>
+										</ol>
+									</nav>
+
+									<section id="avant" class="doc-section">
+										<h2>1. Avant de commencer</h2>
+										<p>Web-Sciences transforme une carte Arduino en interface de mesures en trois éléments : le créateur d'interface décrit l'expérience et produit les fichiers, l'esquisse Arduino exécute les mesures et l'interface de mesures affiche puis exporte les résultats.</p>
+
+										<div class="doc-grid-3">
+											<div class="doc-card">
+												<h3>Matériel</h3>
 												<ul>
-													<li>Utilisez les programmes proposés sur le site (section <em>Documentation</em> ou <em>Exemples</em>).</li>
-													<li>Pour un programme personnalisé, suivez les instructions disponibles sur la page <em>Documentation</em>.</li>
+													<li>Une carte Arduino compatible et un câble USB de données ;</li>
+													<li>le montage et les capteurs de l'expérience ;</li>
+													<li>un ordinateur disposant d'un port USB.</li>
 												</ul>
-											<li>Ouvrez l'IDE <em>Arduino</em> et chargez le fichier <code>.ino</code> correspondant.</li>
-											<li>Connectez la carte Arduino à votre ordinateur via USB et téléversez le code.</li>
-											</ol>
-										</section>
-									<section id="telechargement">
-										<h3>2. Télécharger la bibliothèque <em>Web-Sciences</em></h3>
-										<ol>
-											<li>Rendez-vous sur le site officiel <a href="https:www.web-sciences.fr" target="_blank">web-sciences.fr</a>.</li>
-											<li>Pour une utilisation avec <em>Jupyter</em>, téléchargez uniquement la bibliothèque  <a href="programmes/web_sciences.py">web_sciences.py</a>.</li>
-											<li>Pour une utilisation avec un <em>tableur</em> ou un <em>IDE python</em>, téléchargez également le programme
-												<em>python</em> <a target="_blank" href="programmes/insere_code.py">insere_code.py</a> ainsi que le fichier
-												<a target="_blank" href="programmes/web_sciences_complet.html" download="web_sciences_complet.html">web_sciences_complet.html</a>
-									</section>
-									<section id="javascript">
-										<h3>3. Écrire le code JavaScript pour la communication</h3>
-										<p>Le code <em>JavaScript</em> doit être complété en cinq étapes :</p>
-										<h4>a) Choisir le mode de fonctionnement</h4>
-										<p>Définissez le mode :</p>
-										<pre><code class="javascript encadre">mode = &quot;temporel&quot;; // ou "point" ou "commande"</code></pre>
-								
-										<h4>b) Définir les commandes à envoyer</h4>
-										<p>Spécifiez les commandes à envoyer à la carte <em>Arduino</em> ainsi que le texte à afficher
-											sur le bouton que l'utilisateur va cliquer: </p>
-										<pre><code class="javascript encadre">commandes = [{texte_bouton:&quot;Charge&quot;, arduino:&quot;charge&quot;},
-             {texte_bouton:&quot;Décharge&quot;, arduino:&quot;decharge&quot;}];</code></pre>
-										<p>Chaque élément du tableau <code>commandes</code>du type <code>{texte_bouton:&quot;...&quot;, arduino:&quot;...&quot;}</code>va créer
-										un bouton qui permet d'envoyer une commande à <em>Arduino</em>.</p>
-										<h4>c) Spécifier les séries renvoyées</h4>
-										<p>Définissez les séries renvoyées par la carte avec leurs unités:</p>
-										<pre><code class="javascript encadre">series = [{grandeur: &quot;Uc&quot;, unite: &quot;V&quot;}, {grandeur: &quot;E&quot;, unite: &quot;V&quot;}];</code></pre>
-										<div class="encadre">
-											<p><strong>Remarque : </strong>Dans le cas du mode temporel, la première série renvoyée par la carte est toujours le <em>temps</em>. Il n'est pas nécessaire de le
-												préciser dans la variable <code>series</code>.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Navigateur</h3>
+												<p>Utilisez une version récente de <strong>Chrome</strong> ou <strong>Edge</strong> pour disposer de Web Serial. Sans Web Serial, la démonstration, le chargement des fichiers et les thèmes restent utilisables.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Fichiers</h3>
+												<p>Le générateur produit une esquisse <code>.ino</code> et, si nécessaire, un fichier de configuration <code>.json</code>. L'interface de mesures s'ouvre directement dans le navigateur, sans installation.</p>
+											</div>
 										</div>
-										<h4>d) Configurer le graphique</h4>
-										<p>Définissez les axes :</p>
-										<pre><code class="javascript encadre">axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quot;, unite: &quot;V&quot;}];</code></pre>
-										<div class="encadre">
-											<p><strong>Remarques : </strong></p>
-											<ul>
-												<li><strong>Mode temporel</strong> : l'abscisse est toujours le <em>temps</em>. Les grandeurs en ordonnées sont les séries contenues dans la variable<code>series</code>.</li>		
-												<li><strong>Mode point</strong> : l'abscisse est toujours la grandeur saisie par l'utilisateur (par exemple <em>d (cm))</em>. Les grandeurs en ordonnées sont les séries
-													contenues dans la variable<code>series</code></li>		
-												<li><strong>Mode commande</strong> : Il n'y a pas de graphique.</li>		
+
+										<div class="doc-callout doc-callout-info">
+											<p><strong>Deux outils complémentaires</strong>Le <a href="cree_interface_mesure/">créateur d'interface</a> sert à préparer l'expérience et à générer l'esquisse Arduino. L'<a href="interface_web/">interface de mesures</a> sert ensuite à charger la configuration, piloter la carte et exploiter les mesures.</p>
+										</div>
+									</section>
+
+									<section id="creer" class="doc-section">
+										<h2>2. Étape 1 — Créer l'interface dans le générateur</h2>
+										<p>Ouvrez le <a href="cree_interface_mesure/">créateur d'interface</a>. Le menu <strong>Fichier</strong> permet de créer une nouvelle configuration, d'en charger une, de l'enregistrer ou de quitter. Commencez par renseigner le <strong>Nom de sortie</strong> : il servira de base au nom de l'esquisse <code>.ino</code> et du fichier <code>.json</code>.</p>
+
+										<h3>Choisir le mode de fonctionnement</h3>
+										<div class="doc-grid-3">
+											<div class="doc-card">
+												<h3>Mode point</h3>
+												<p>Chaque clic sur un bouton de commande déclenche une mesure unique. La carte renvoie une seule ligne de valeurs. Ce mode convient aux mesures où l'on relève une ordonnée pour une abscisse saisie ou envoyée par la carte, comme la loi de Mariotte ou la célérité des ultrasons.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Mode temporel</h3>
+												<p>Une commande lance une acquisition de plusieurs points sur une durée donnée. La carte envoie les mesures ligne par ligne puis signale la fin. Ce mode convient aux évolutions en fonction du temps, comme la charge d'un condensateur ou un refroidissement.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Mode commande</h3>
+												<p>Les boutons exécutent des actions sur la carte et les tuiles affichent les valeurs publiées : valeur numérique, jauge, voyant, texte ou graphe. Ce mode convient au pilotage d'un montage et au suivi de températures ou d'états.</p>
+											</div>
+										</div>
+
+										<h3>Renseigner les onglets</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Onglet</th>
+														<th>À renseigner</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td>Expérience</td>
+														<td>Mode de fonctionnement, titre du graphique, précision, caractères par ligne, copie au format tableur et options propres au mode (bouton Stop, abscisse saisie).</td>
+													</tr>
+													<tr>
+														<td>Commandes</td>
+														<td>Texte affiché sur chaque bouton et code Arduino correspondant. En mode commande, une commande peut être périodique ou recevoir un paramètre numérique.</td>
+													</tr>
+													<tr>
+														<td>Séries</td>
+														<td>Grandeurs mesurées et unités en modes point et temporel. La voie associée à chaque série se règle dans l'onglet Arduino ; une voie vide produit une série calculée.</td>
+													</tr>
+													<tr>
+														<td>Axes</td>
+														<td>Libellés et unités des axes du graphique. En mode temporel, l'axe des abscisses est le temps.</td>
+													</tr>
+													<tr>
+														<td>Tuiles</td>
+														<td>Cartes d'affichage du mode commande : clé, type, titre, grandeur, unité, voie, mesure, bornes d'une jauge ou valeur initiale.</td>
+													</tr>
+													<tr>
+														<td>Arduino</td>
+														<td>Nom de l'esquisse, tension de référence, résolution de l'ADC, broches et types de mesure, durée et nombre de points, acquisition rapide ou déclenchement par front.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+
+										<h3>Exemple concret : circuit RC</h3>
+										<p>Pour une charge et une décharge de condensateur, choisissez le mode <strong>temporel</strong>, ajoutez deux séries de tension (par exemple <code>Uc</code> et <code>Ur</code> en volts), réglez les axes <code>t (s)</code> et <code>U (V)</code>, puis une commande <strong>Démarrer</strong> et une commande <strong>Arrêter</strong>. L'<a href="circuit_rc.html">exemple Circuit RC</a> du site présente une configuration complète de ce type.</p>
+
+										<div class="doc-callout doc-callout-info">
+											<p><strong>Configuration JSON</strong>Le menu <strong>Fichier → Enregistrer la configuration…</strong> produit un fichier <code>.json</code> contenant tous les champs du formulaire. Vous pouvez le recharger dans le générateur ou le charger directement dans l'interface de mesures. L'esquisse <code>.ino</code> embarque elle aussi cette configuration.</p>
+										</div>
+									</section>
+
+									<section id="esquisse" class="doc-section">
+										<h2>3. Étape 2 — Générer et téléverser l'esquisse Arduino</h2>
+										<ol>
+											<li>
+												<strong>Générer le fichier :</strong> cliquez sur <strong>Générer le fichier Arduino</strong>. Le générateur vérifie la configuration puis écrit l'esquisse <code>&lt;esquisse&gt;.ino</code> dans un dossier portant son nom. Avec Chrome ou Edge, le bouton <strong>Parcourir…</strong> permet de choisir le dossier de sortie ; dans les autres navigateurs, le fichier est téléchargé.
+											</li>
+											<li>
+												<strong>Compléter les zones utilisateur :</strong> ouvrez l'esquisse dans l'IDE Arduino. Les parties à adapter sont délimitées par des marqueurs <code>ZONE UTILISATEUR</code>. Complétez uniquement le code placé entre ces marqueurs : initialisations matérielles dans <code>setup()</code>, lecture de capteurs, calculs de séries ou actions de commande. Pour un montage simple déjà décrit dans l'onglet Arduino, les lectures générées par défaut peuvent suffire.
+											</li>
+											<li>
+												<strong>Téléverser :</strong> connectez la carte à l'ordinateur, sélectionnez la carte et le port dans l'IDE Arduino, puis téléversez l'esquisse.
+											</li>
+										</ol>
+
+										<div class="doc-callout doc-callout-success">
+											<p><strong>Bon à savoir</strong>L'esquisse générée embarque la configuration de l'interface : elle peut donc être chargée directement dans l'interface de mesures, sans fichier JSON séparé. Vous pouvez aussi recharger l'esquisse dans le générateur avec <strong>Fichier → Charger une esquisse Arduino…</strong> pour retrouver le formulaire et le code placé dans les zones utilisateur. Les zones disponibles et des exemples courts sont détaillés dans la <a href="documentation.html#esquisse">section 6 de la documentation</a>.</p>
+										</div>
+									</section>
+
+									<section id="connecter" class="doc-section">
+										<h2>4. Étape 3 — Charger la configuration et connecter la carte</h2>
+										<p>Ouvrez l'<a href="interface_web/">interface de mesures</a> dans le navigateur. Elle peut être utilisée depuis le site ou directement depuis le dossier local <code>interface_web/</code>, sans serveur : l'interface ne fait aucun appel réseau et embarque Chart.js.</p>
+
+										<figure>
+											<img src="images/interface_web_apercu.png" alt="Aperçu de l'interface de mesures Web-Sciences : graphique d'un condensateur et panneau de configuration de l'expérience." style="width:100%; border:1px solid #dfe5ee; border-radius:0.5em;">
+										</figure>
+
+										<ol>
+											<li>
+												<strong>Charger la configuration :</strong> au démarrage, l'interface affiche une démonstration. Cliquez sur <strong>Charger un fichier…</strong> dans le volet <strong>Informations</strong>, puis sélectionnez l'esquisse <code>.ino</code> générée ou le fichier <code>.json</code>. Pour une esquisse Arduino, l'interface extrait la configuration placée entre les marqueurs <code>CONFIG_JSON_BEGIN</code> et <code>CONFIG_JSON_END</code>.
+											</li>
+											<li>
+												<strong>Connecter la carte :</strong> cliquez sur <strong>Connecter</strong>, puis choisissez le port série de la carte dans la fenêtre proposée par le navigateur. La liaison s'établit à <strong>9600 bauds</strong> et le bouton devient <strong>Déconnecter</strong>.
+											</li>
+										</ol>
+
+										<div class="doc-callout doc-callout-info">
+											<p><strong>Web Serial</strong>La connexion à la carte utilise l'API Web Serial, disponible dans les versions récentes de Chrome et d'Edge, y compris lorsque l'interface est ouverte depuis un fichier local. Le navigateur demande votre autorisation et le choix du port à chaque nouvelle connexion.</p>
+										</div>
+									</section>
+
+									<section id="mesurer" class="doc-section">
+										<h2>5. Étape 4 — Mesurer et récupérer les résultats</h2>
+										<p>Une fois la carte connectée, les boutons de commande configurés deviennent actifs. Leur comportement dépend du mode choisi :</p>
+										<ul>
+											<li><strong>Mode point :</strong> chaque clic sur un bouton de commande déclenche une mesure unique. Si l'abscisse est saisie par l'utilisateur, renseignez-la avant de lancer la mesure. Le bouton <strong>Suppr. dernier point</strong> permet de corriger la dernière mesure.</li>
+											<li><strong>Mode temporel :</strong> une commande lance l'acquisition sur la durée et le nombre de points configurés. Les autres commandes sont désactivées pendant l'acquisition ; le bouton <strong>Arrêter</strong> reste disponible.</li>
+											<li><strong>Mode commande :</strong> les boutons exécutent les actions prévues sur la carte. Les tuiles affichent les valeurs, jauges, voyants, textes ou graphes publiés par l'esquisse ; une commande périodique continue jusqu'à son arrêt.</li>
+										</ul>
+
+										<h3>Explorer les résultats</h3>
+										<div class="doc-grid-2">
+											<div class="doc-card">
+												<h3>Graphique</h3>
+												<p>Les points sont affichés au fil des mesures, avec les couleurs, les axes et la légende définis par la configuration.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Tableau</h3>
+												<p>Les mesures sont présentées ligne par ligne avec les noms et unités des séries.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Tuiles</h3>
+												<p>En mode commande, chaque tuile présente une valeur, une jauge, un voyant, un texte ou un graphe indépendant.</p>
+											</div>
+											<div class="doc-card">
+												<h3>Données</h3>
+												<p>La vue Données présente la configuration chargée et un aperçu des mesures recueillies.</p>
+											</div>
+										</div>
+
+										<h3>Copier les mesures</h3>
+										<p>Deux boutons permettent de récupérer les données :</p>
+										<ul>
+											<li><strong>Copier Python</strong> copie les mesures sous forme de listes Python, une par grandeur ;</li>
+											<li><strong>Copier tableur</strong> copie un texte tabulé compatible avec un tableur ou Regressi.</li>
+										</ul>
+										<p>En mode commande, ces boutons restent disponibles tant qu'il reste au moins un graphe. Les thèmes <strong>Clair</strong>, <strong>Vif</strong> et <strong>Nuit</strong>, accessibles en pied de page, permettent d'adapter l'affichage à la salle ou au vidéoprojecteur.</p>
+									</section>
+
+									<section id="depannage" class="doc-section">
+										<h2>6. Dépannage et ressources</h2>
+										<h3>Problèmes fréquents</h3>
+										<div class="doc-table">
+											<table>
+												<thead>
+													<tr>
+														<th>Situation</th>
+														<th>À vérifier</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr>
+														<td>Le bouton Connecter est grisé</td>
+														<td>Utilisez Chrome ou Edge récent : Web Serial n'est pas disponible dans tous les navigateurs.</td>
+													</tr>
+													<tr>
+														<td>La carte n'apparaît pas dans le sélecteur de port</td>
+														<td>Vérifiez le câble USB, l'alimentation de la carte et le port série. Fermez le moniteur série ou l'IDE Arduino s'il utilise déjà le port, puis rebranchez la carte.</td>
+													</tr>
+													<tr>
+														<td>Le fichier <code>.ino</code> n'est pas reconnu</td>
+														<td>Vérifiez que l'esquisse a été générée par le générateur actuel et contient le bloc <code>CONFIG_JSON_BEGIN</code> / <code>CONFIG_JSON_END</code>. Sinon, chargez le fichier <code>.json</code> exporté par le générateur.</td>
+													</tr>
+													<tr>
+														<td>L'esquisse ne compile pas dans l'IDE Arduino</td>
+														<td>Écrivez le code uniquement entre les marqueurs de zone utilisateur, sans modifier les signatures de fonctions ni redéclarer les constantes <code>PIN_*</code>, <code>VREF</code> ou <code>ADC_MAX</code>.</td>
+													</tr>
+													<tr>
+														<td>Aucune mesure n'arrive après une commande</td>
+														<td>Vérifiez que l'esquisse a bien été téléversée, que la liaison est établie et que le bouton utilisé correspond bien à une commande de la configuration chargée.</td>
+													</tr>
+													<tr>
+														<td>Les boutons de copie sont inactifs</td>
+														<td>Effectuez au moins une mesure. En mode commande, les boutons attendent la présence d'un graphe. Autorisez l'accès au presse-papiers si le navigateur le demande.</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+										<p>Le détail du protocole série, des tuiles et de la configuration JSON figure dans la <a href="documentation.html">documentation</a>.</p>
+
+										<h3>Ressources</h3>
+										<div class="doc-resources">
+											<div class="doc-resource">
+												<h3>Créer mon interface</h3>
+												<p>Ouvrir le <a href="cree_interface_mesure/">créateur d'interface</a> pour préparer une nouvelle expérience et générer une esquisse Arduino.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Ouvrir l'interface de mesures</h3>
+												<p>Accéder à l'<a href="interface_web/">interface de mesures</a> pour charger une configuration et piloter la carte.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Documentation complète</h3>
+												<p>Retrouvez le détail des <a href="documentation.html#createur">onglets du générateur</a>, du <a href="documentation.html#protocole">protocole série</a>, des <a href="documentation.html#tuiles">tuiles</a>, de la <a href="documentation.html#esquisse">personnalisation de l'esquisse</a> et de la <a href="documentation.html#configuration">configuration JSON</a>.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Exemples et téléchargement</h3>
+												<p>Consultez les <a href="circuit_rc.html">exemples d'activité</a>, les <a href="demo_temporel.html">démonstrations</a> et la page de <a href="telechargement.html">téléchargement</a>.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Tutos vidéo</h3>
+												<p>Retrouvez Claire Moreau et Gaston Octet sur la <a href="tutos.html">page des tutos vidéo</a> et sur la <a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences">chaîne YouTube Web-Sciences</a>.</p>
+											</div>
+											<div class="doc-resource">
+												<h3>Ancienne API my_init</h3>
+												<p>Les pages HTML conçues avec l'ancienne API JavaScript <code>my_init</code> sont décrites dans la <a href="documentation_my_init.html">documentation historique</a>.</p>
+											</div>
+										</div>
+
+										<div class="doc-footer-cta">
+											<h2>Prêt à réaliser votre première mesure ?</h2>
+											<p>Décrivez votre expérience dans le générateur, générez votre esquisse Arduino, puis retrouvez vos mesures dans l'interface Web-Sciences.</p>
+											<ul class="actions doc-actions">
+												<li><a href="cree_interface_mesure/" class="button primary large">Créer mon interface</a></li>
+												<li><a href="interface_web/" class="button large">Ouvrir l'interface de mesures</a></li>
 											</ul>
 										</div>
-										<h4>e) Choisir un titre</h4>	
-										<p>Choisissez, si nécessaire, un titre pour le graphique</p>
-										<pre><code class="javascript encadre">titre_graphe = &quot;Circuit RC&quot;;</code></pre>
-										<h4>f) Eventuellement modifier quelques variables</h4>	
-										<ul class="margin_b20">
-											<li>Par défaut, le programme utilise 3 chiffres significatifs. Modifiez, si nécessaire, la variable <code>precision</code>
-											<pre><code class="javascript encadre">precision = 5;</code></pre></li>
-											<li>La variable <code>tableur</code> est un boolean qui formatte la <em>Copie presse papier</em>
-											    au format tableur. Elle est intialisée à <code>false</code> par defaut.
-												<pre><code class="javascript encadre">tableur = true;</code></pre>
-											</li>
-											<li>La variable <code>stop_possible</code> est un boolean qui ajoute un bouton permettant de stopper
-												les mesures dans le cas de mesures temporelles longues. Elle est intialisée à <code>false</code> par defaut.
-									     		<pre><code class="javascript encadre">stop_possible = true;</code></pre>
-											</li>
-											<li>La variable <code>car_par_ligne</code> est un entier qui permet de modifier le nombre
-												de caractères par lignes utilisés chiffres significatifs utilisés dans la <em>Copie presse papier</em>
-												python. Elle est intialisée à <code>70</code> par defaut.
-												<pre><code class="javascript encadre">car_par_ligne = 85;</code></pre>
-											</li>										
-									    </ul>
-										<h4>g) Rassembler le code</h4>
-										<p>Placez tout le code <em>JavaScript</em> dans une variable <em>python</em> de type <code>str</code>:</p>
-										<pre><code class="python encadre">my_init = '''
-mode = &quot;temporel&quot;;
-commandes = [{texte_bouton:&quot;Charge&quot;, arduino:&quot;charge&quot;},
-             {texte_bouton:&quot;Décharge&quot;, arduino:&quot;decharge&quot;}];
-series = [{grandeur: &quot;Uc&quot;, unite: &quot;V&quot;}, {grandeur: &quot;E&quot;, unite: &quot;V&quot;}];
-axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quot;, unite: &quot;V&quot;}];
-titre_graphe = &quot;Circuit RC&quot;;
-'''</code></pre>
-
-									<h2>II. Utilisation avec <em>Jupyter</em></h2>
-									<p>Copiez le fichier <code>web_sciences.py</code> dans le même dossier que votre notebook.</p>
-									<p>Intégrez le code précédent dans une cellule <em>Jupyter</em> :</p>
-									<pre><code class="python encadre">from web_sciences import WebSciences
-
-my_init = &#39;&#39;&#39;
-mode = &quot;temporel&quot;;
-commandes = [{texte_bouton:&quot;Charge&quot;, arduino:&quot;charge&quot;},
-             {texte_bouton:&quot;Décharge&quot;, arduino:&quot;decharge&quot;}];
-series = [{grandeur: &quot;Uc&quot;, unite: &quot;V&quot;}, {grandeur: &quot;E&quot;, unite: &quot;V&quot;}];
-titre_graphe = &quot;Circuit RC&quot;;
-axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quot;, unite: &quot;V&quot;}];
-&#39;&#39;&#39;
-
-interface = WebSciences(my_init)
-interface.affiche()</code></pre>
-<p>Après exécution de la cellule <em>Jupyter</em>, on obtient quelque chose qui ressemble à ceci : </p>
-<p><span class="image main"><img src="images/image_8.png" style="max-width:457px"></span></p>
-<p>Après avoir cliqué sur le bouton <code>Connexion</code> et connecté la carte <em>Arduino</em>, les boutons s'activent et 
-	le graphe apparaît éventuellement :</p>
-<p><span class="image main"><img src="images/image_9.png" style="max-width:729px"></span></p>
-
-									<h2>III. Utilisation avec un <em>tableur</em> ou un <em>IDE python</em></h2>										
-									<h3>1. Préparation des fichiers nécessaires</h3>	
-									<p class="marge_b_5">Au préalable, téléchargez les deux fichiers suivants :</p>
-									<ul class="marge_b_20">
-										<li><code>web_sciences_complet.html</code> : Contient le modèle HTML de base.</li>
-										<li><code>insere_code.py</code> : Script Python pour intégrer votre code JavaScript dans un fichier HTML.</li>
-									</ul>
-									<h3>2. Copier le code JavaScript dans le fichier Python</h3>
-									<ol style="list-style-type:lower-alpha;">
-										<li>
-											<strong>Récupération du code JavaScript :</strong>
-											<p>Utilisez le code préparé précédemment, qui configure les variables <code>mode</code>,
-											   <code>commandes</code>, <code>series</code>, <code>axes</code>, <code>titre_graphe</code>
-											   et éventuellement <code>précision</code>.</p>
-										</li>
-										<li>
-										<strong>Modification du fichier <code>insere_code.py</code> :</strong>
-										<p>Collez le code JavaScript dans la section prévue, par exemple :</p>
-										<pre><code class="python encadre"># code javascrit à insérer
-
-my_init = '''
-mode = &quot;temporel&quot;;
-commandes = [{texte_bouton:&quot;Charge&quot;, arduino:&quot;charge&quot;}, {texte_bouton:&quot;Décharge&quot;, arduino:&quot;decharge&quot;}];
-series = [{grandeur: &quot;Uc&quot;, unite: &quot;V&quot;}, {grandeur: &quot;E&quot;, unite: &quot;V&quot;}];
-axes = [{grandeur: &quot;t&quot;, unite: &quot;ms&quot;}, {grandeur: &quot;U&quot;, unite: &quot;V&quot;}];
-titre_graphe = &quot;Circuit RC&quot;;
-'''</code></pre>
-										</li>
-										<li>
-											<strong>Définir le fichier de sortie HTML :</strong>
-											<p>Ajoutez le nom du fichier HTML généré dans <code>insere_code.py</code> :</p>
-											<pre><code class="python encadre"># nom du fichier html de sortie
-nom_sortie = "circuit_rc.html"</code></pre>
-										</li>
-									</ol>
-									
-									<h3>3. Générer le fichier HTML</h3>
-									<ol style="list-style-type:lower-alpha;">
-										<li>
-											<strong>Exécuter le script Python :</strong>
-											<p>Exécutez le programme <code>insere_code.py</code> depuis l'environnement <em>python</em> ou 
-												ouvrez un terminal et lancez la commande :</p>
-											<pre><code class="encadre">python insere_code.py</code></pre>
-										</li>
-										<li>
-											<strong>Résultat :</strong>
-											<p>Un fichier HTML sera généré avec le nom défini dans la variable <code>nom_sortie</code>.</p>
-										</li>
-									</ol>
-									
-									<h3>4. Exécuter le fichier HTML dans un navigateur</h3>
-									<ol style="list-style-type:lower-alpha;">
-										<li>
-											<strong>Ouvrir le fichier :</strong>
-											<p>Double-cliquez sur le fichier HTML pour l’ouvrir dans un navigateur compatible avec l'API <code>Web Serial</code>(par exemple Chrome).</p>
-										</li>
-										<li>
-											<strong>Interface obtenue :</strong>
-											<p>Elle sera identique à celle générée dans un notebook Jupyter.</p>
-<p><span class="image main"><img src="images/image_8.png" style="max-width:457px"></span></p>
-<p>Après avoir cliqué sur le bouton <code>Connexion</code> et connecté la carte <em>Arduino</em>, les boutons s'activent et 
-	le graphe apparaît éventuellement :</p>
-<p><span class="image main"><img src="images/image_9.png" style="max-width:729px"></span></p>
-										</li>
-									</ol>
-									
-									<h3>5. Utiliser la sortie avec un tableur</h3>
-									<ol style="list-style-type:lower-alpha;">
-										<li>
-											<strong>Activer le mode tableur :</strong>
-											<p>Ajoutez ou modifiez la variable suivante dans le code JavaScript avant de générer le fichier HTML :</p>
-											<pre><code class="javascript encadre">tableur = true;</code></pre>
-										</li>
-										<li>
-											<strong>Résultat :</strong>
-											<p>Les données copiées dans le presse-papiers seront formatées pour être collées dans un tableur.</p>
-										</li>
-									</ol>
-									
-									<h2>Conclusion</h2>
-									<p>Ce mode d’emploi vous permet d'utiliser la bibliothèque <code>Web-Sciences</code> avec un tableur ou un environnement Python.
-									Partagez le fichier HTML généré avec vos élèves pour une utilisation simple et autonome.</p>
-																
-
-								<h2>Liens</h2>
-								<ul>
-									<li>La bibliothèque Web Sciences pour Jupyter: <a href="programmes/web_sciences.py">web_sciences.py</a>.</li>			
-									<li>Le fichier <code>web_sciences_complet.html</code> qui contient le modèle HTML de base <a target="_blank" href="programmes/web_sciences_complet.html" download="web_sciences_complet.html">web_sciences_complet.html</a>.</li>	
-									<li>Le fichier <code>insere_code.py</code>pour créer un fichier html utilisable avec un tableur ou un IDE <em>python</em> <a target="_blank" href="programmes/insere_code.py">insere_code.py</a>.</li>		
-								</ul>
-								<p>&nbsp;</p>
-							</div>
-
+									</section>
+								</div>
 						</div>
 					</div>
 
@@ -269,6 +338,7 @@ nom_sortie = "circuit_rc.html"</code></pre>
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -276,12 +346,11 @@ nom_sortie = "circuit_rc.html"</code></pre>
 												<li><a href="celerite_us_1.html">Célérité des ultrasons (1)</a></li>
 												<li><a href="celerite_us_2.html">Célérité des ultrasons (2)</a></li>
 												<li><a href="mariotte.html">Loi de Mariotte</a></li>
-												<li><a href="newton.html">Loi phénoménologique de Newton</a></li>												
+												<li><a href="newton.html">Loi phénoménologique de Newton</a></li>
 											</ul>
 										</li>
 										<li><a href="documentation.html">Documentation</a></li>
 										<li><a href="telechargement.html">Téléchargement</a></li>
-									
 									</ul>
 								</nav>
 
@@ -316,15 +385,15 @@ nom_sortie = "circuit_rc.html"</code></pre>
 									</header>
 									<p>Le module web_sciences a été écrit par un enseignant Français passionné d'informatique
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
-		
+
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>
@@ -333,14 +402,11 @@ nom_sortie = "circuit_rc.html"</code></pre>
 			</div>
 
 		<!-- Scripts -->
-		<script src="assets/js/jquery.min.js"></script>
-		<script src="assets/js/browser.min.js"></script>
-		<script src="assets/js/breakpoints.min.js"></script>
-		<script src="assets/js/util.js"></script>
-		<script src="assets/js/main.js"></script>
-		<!-- Inclusion du script Highlight.js -->
-		<script src="assets/js/highlight.min.js"></script>
-		<script>hljs.highlightAll();</script>
-  
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+
 	</body>
 </html>

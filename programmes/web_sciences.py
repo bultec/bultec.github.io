@@ -70,7 +70,7 @@ def get_interface(code_init):
 	Version     V 1.0.0
 	Purpose:    utilitaires de mesures Arduino utilisant la bibliotheque web serial
 	            Copyright (C) 2024 Philippe Campion
-	License    GNU GENERAL PUBLIC LICENSE Version 3
+	License    Licence propriétaire gratuite Web-Sciences
 	------------------------------------------------
 	*/
 	

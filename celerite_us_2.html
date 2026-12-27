@@ -12,8 +12,6 @@
 		<link rel="stylesheet" href="assets/css/code.css">
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="stylesheet" href="assets/css/style.css" />
-		<link href="assets/css/webardu.css" rel="stylesheet"/>
-		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	</head>
 	<body class="is-preload">
 
@@ -28,10 +26,12 @@
 								<header id="header">
 									<a href="index.html" class="logo"><strong>Web Sciences</strong> - Mesures Arduino au labo</a>
 									<ul class="icons">
-										<li><a target="_blank" href="https://github.com/bultec/web-sciences"
+										<li><a target="_blank" href="https://github.com/bultec"
 											class="icon brands fa-github"><span class="label">Github</span></a></li>
 										<li><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326"
 											class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+											<li><a target="_blank" rel="noopener" href="https://www.youtube.com/@web-sciences"
+											class="icon brands fa-youtube"><span class="label">YouTube</span></a></li>
 									</ul>
 								</header>
 
@@ -73,30 +73,22 @@
 									<p>Voir à cet effet les commentaires dans le code source du script
 										<a href="programmes/capteur_us_tempo/capteur_us_tempo.ino">capteur_us_tempo.ino</a>.</p>
 									<hr />	
-									<h3>Code <em>Javascript</em></h3>
-									<p>Le code <em>javascript</em>:
-									<ul style="margin-top:3px;">
-										<li>fonctionne en mode <code>temporel</code> :
-											<pre><code class="javascript encadre">mode = "temporel";</code></pre></li>
-										<li>envoie la commande <code>mesure</code> lorsque l'utilisateur clique sur le bouton <code>mesure</code>:
-										<pre><code class="javascript encadre">commandes = [{texte_bouton:"Mesure", arduino:"mesure"}];</code></pre></li>
-										<li>attend une série de mesures de l'état du pin 4 en fonction du temps (en mode <code>temporel</code>,
-											le temps est la première série par défaut et ne doit pas être ajouté à la variable <code>series</code>):
-										<pre><code class="javascript encadre">series = [{grandeur: "E", unite: ""}];</code></pre>.</li>
-										<li>trace le graphe <em>E = f(t)</em>.
-										<pre><code class="javascript encadre">axes = [{grandeur: "Δt", unite: "µs"}, {grandeur: "E", unite: "sans unité"}];</code></pre></li>
-									</ul>	
+									<h3>Configuration de l'interface</h3>
+									<p>La démo ci-dessous charge l'interface de mesures avec la configuration prédéfinie
+									<code>?demo=celerite_us_2</code>. Elle correspond à l'extrait de configuration JSON suivant,
+									que vous pouvez retrouver dans l'onglet <strong>Données</strong> de l'interface ou recréer avec le
+									<a href="cree_interface_mesure/">créateur d'interface</a> (voir la
+									<a href="documentation.html#configuration">documentation de la configuration JSON</a>).</p>
+<pre><code class="json encadre">{
+  "version": 2,
+  "mode": "temporel",
+  "titre": "Célérité des ultrasons",
+  "axes": {"x_grandeur": "t", "x_unite": "µs", "y_grandeur": "E", "y_unite": "sans unité"},
+  "commandes": [{"texte_bouton": "Mesure", "arduino": "mesure"}],
+  "series": [{"grandeur": "E", "unite": "sans unité", "arduino_pin": "4", "arduino_type": "numerique"}]
+}</code></pre>
 
-									<p>Le code <em>Javascript</em> complet est le suivant :</p>
-
-<pre><code class="javascript encadre">mode = "temporel";
-commandes = [{texte_bouton:"Mesure", arduino:"mesure"}];
-series = [{grandeur: "E", unite: ""}];
-titre_graphe = "Célérité des ultrasons dans l'air";
-axes = [{grandeur: "Δt", unite: "µs"}, {grandeur: "E", unite: "sans unité"}];
-</code></pre>
-
-<p>Le code complet à insérer dans une cellule <em>Jupyter</em></p>
+<p>Le code complet à insérer dans une cellule <em>Jupyter</em> avec la bibliothèque <code>web_sciences.py</code> historique :</p>
 
 <pre><code class="python encadre">from web_sciences import WebSciences
 	
@@ -111,58 +103,40 @@ axes = [{grandeur: "Δt", unite: "µs"}, {grandeur: "E", unite: "sans unité"}];
 interface = WebSciences(my_init)
 interface.affiche()
 </code></pre>
+							<p>La bibliothèque actuelle <code>web_sciences.py</code> et son API <code>get_interface(configuration)</code> sont décrites dans la <a href="documentation.html">documentation</a>.</p>
 							
 								<hr />
 								<h3>Exemple d'éxécution</h3>
-								<p><span class="image main"><img src="images/ultrasons_temporel_1.png" style="max-width:1029px;"><span class="image main"></p>								
+								<p><span class="image main"><img src="images/ultrasons_temporel_1.png" style="max-width:1029px;"></span></p>
 								<hr />
 								<h3>Démo en ligne</h3>
 								<ul>
 									<li>Télécharger le script <a href="programmes/capteur_us_tempo/capteur_us_tempo.ino">capteur_us_tempo.ino</a> en cliquant sur le lien.</li>
 									<li>Téléverser ce script dans la carte à l'aide de l'IDE <em>Arduino</em>.</li>
 									<li>Relier le capteur <em>US Grove</em> au pin 4 de la carte.</li>
-									<li>Cliquer sur le bouton <em>Connexion</em> ci-dessous et sélectionner le port correspondant à la carte.</li>
+									<li>Cliquer sur le bouton <strong>Connecter</strong> en haut de l'interface et sélectionner le port correspondant à la carte.</li>
 									<li>Placer le capteur à une distance <em>d = 50 cm </em> de l'écran par exemple (voir image ci-dessus).</li>
-									<li>Cliquer sur le bouton <em>mesure</em>. La carte effectue une série de 200 points de mesures de 
+									<li>Cliquer sur le bouton <strong>Mesure</strong>. La carte effectue une série de 200 points de mesures de
 										l'état du pin 4 en une durée de 5 millisecondes (ces valeurs peuvent être modifiées dans le script <em>Arduino</em>).
 										L'ensemble des couples <em>(t, E)</em> est transmis par la liaison série.</li>
-									<li>Le script affiche le graphe <em>E = f(t)</em>.</li>
-									<li>Cliquer sur le bouton <em>Copie presse papier</em> pour récupérer les données dans le presse papier.
-									Dans cet exemple, les données sont formatées sous forme de tableaux python. Il est cependant possible 
-									d'obtenir un formatage compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em> en
-								cochant la case ci-dessous.</li>
+									<li>L'onglet <strong>Graphique</strong> affiche le graphe <em>E = f(t)</em>.</li>
+									<li>Cliquer sur <strong>Copier Python</strong> pour récupérer les données sous forme de listes Python,
+									ou sur <strong>Copier tableur</strong> pour un format compatible avec un tableur comme <em>Régressi</em> ou <em>Excel</em>.
+									Les onglets <strong>Tableau</strong> et <strong>Données</strong> permettent de consulter les mesures et la configuration.</li>
 								</ul>
-														
-								<form class="my_form">
-									<input type="checkbox" id="tableur_case" name="tableur_case" value="">
-									<label for="tableur_case">Cocher cette case pour obtenir les données au format tableur (Régressi par exemple)</label>
-									<code class="code_special">tableur = <span id="id_tableur_boolean">false</span>;</code>
-								</form>
-							
-								<div class="menu" id="id_menu">
-									<div id="id_boutons_commandes">
-									  <button class="rouge" id="id_button_connexion">Connexion</button>
-									</div>
+
+								<div class="demo-interface">
+									<iframe src="interface_web/index.html?demo=celerite_us_2"
+										title="Interface de mesures — célérité des ultrasons, mesure temporelle rapide"
+										loading="lazy" allow="serial; clipboard-write"></iframe>
+									<p class="demo-interface-secours">
+										<a href="interface_web/index.html?demo=celerite_us_2" target="_blank" rel="noopener">Ouvrir l'interface dans un nouvel onglet</a>
+									</p>
 								</div>
-								<div class="image" style="width:95%;"><canvas id="myChart"></canvas></div>
-								<p id="id_resultat"></p>
-								<script src="assets/js/webardu_demo_ultrasons_2.js"></script>
-								<script>
-								const checkbox = document.getElementById("tableur_case");
-								checkbox.addEventListener("change", function () {
-									if (checkbox.checked) {
-										document.getElementById("id_tableur_boolean").textContent = "true";
-										tableur = true;
-									} else {
-										document.getElementById("id_tableur_boolean").textContent = "false";
-										tableur = false;
-									}
-								});	
-								</script>
 
 								<p>Le traitement des données permet de tracer le graphe <em>E = f(t)</em> 
 									dont l'exploitation permet de déterminer la célérité des ultrasons dans l'air (voir le notebook ci-dessous).</p>
-								<p><span class="image main"><img src="images/ultrasons_temporel_2.png" style="max-width:572px;"><span class="image main"></p>	
+								<p><span class="image main"><img src="images/ultrasons_temporel_2.png" style="max-width:572px;"></span></p>
 
 								<h3>Liens</h3>
 								<ul>
@@ -176,7 +150,7 @@ interface.affiche()
 									<li>fichier html au format tableur <a target="_blank" href="programmes/html/ultrasons_2_tab.html">ultrasons_2_tab.html</a> (pour utilisation avec <em>Régressi</em> ou <em>Excel</em>).</li>	
 								</ul>
 								<p>&nbsp;</p>
-							</div>k
+							</div>
 						</div>
 					</div>
 
@@ -200,6 +174,7 @@ interface.affiche()
 											</ul>
 										</li>
 										<li><a href="mode_emploi.html">Mode d'emploi</a></li>
+										<li><a href="tutos.html">Tutos vidéo</a></li>
 										<li>
 											<span class="opener">Exemples</span>
 											<ul>
@@ -249,13 +224,13 @@ interface.affiche()
 										qui enseigne la physique en lycée depuis plus de 40 ans et NSI depuis sa création.</p>
 		
 									<ul class="contact">
-										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec/web-sciences">web-sciences sur Github</a></li>
+										<li class="icon brands fa-github"><a target="_blank" href="https://github.com/bultec">Philippe Campion sur Github</a></li>
 										<li class="icon brands fa-linkedin"><a target="_blank" href="https://www.linkedin.com/in/philippe-campion-06351a326">L'auteur sur Linkedin</a></li>
 									</ul>
 								</section>
 							<!-- Footer -->
 								<footer id="footer">
-									<p class="copyright"><a href="https://github.com/bultec/web-sciences?tab=GPL-3.0-1-ov-file">GPL 3.0 license</a></p>
+									<p class="copyright"><a href="licence.html">Licence propriétaire gratuite</a></p>
 								</footer>
 
 						</div>

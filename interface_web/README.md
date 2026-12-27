@@ -415,6 +415,7 @@ interface_web/
     themes.css           thèmes « vif » et « nuit »
   js/
     donnees-exemple.js   jeu de données de démonstration
+    donnees-demos.js     configurations des démonstrations ?demo=
     affichage.js         rendu, chargement, tuiles, Web Serial
   vendor/
     chart.umd.min.js     Chart.js 4.4.7 (build UMD)
@@ -451,6 +452,54 @@ d'informations. Le chargement manuel d'un `.json` ou d'une esquisse
 Une configuration intégrée valide ne dépend pas de
 `js/donnees-exemple.js` ; ce fichier reste nécessaire au repli de
 démonstration.
+
+## Démonstrations prédéfinies (`?demo=`)
+
+Les pages de démonstration et d'exemples du site intégrent l'interface
+dans une iframe en lui passant un nom de configuration dans l'URL, par
+exemple :
+
+```
+interface_web/index.html?demo=temporel
+```
+
+Les configurations sont définies dans `js/donnees-demos.js`, qui expose
+l'objet global `window.INTERFACE_DEMOS`. Chaque entrée décrit une
+expérience prête pour l'acquisition (mode, titre, axes, séries,
+commandes, réglages Arduino et tuiles éventuelles), sans mesures
+fictives : le graphique reste vide jusqu'à la connexion de la carte. Le
+badge indique « Démo » et le sous-titre « Configuration de démonstration ».
+
+| Valeur de `demo` | Page du site | Contenu |
+| --- | --- | --- |
+| `temporel` | `demo_temporel.html` | Potentiomètre sur A0, tension `U = f(t)`, commande `Mesure`, arrêt possible |
+| `point` | `demo_point.html` | Potentiomètre sur A0, tension `U = f(X)`, abscisse saisie |
+| `commande` | `demo_commande.html` | Deux leds sur les pins 4 et 5, tuiles `ROUGE`, `VERT` et `ETAT` |
+| `circuit_rc` | `circuit_rc.html` | Circuit RC, commandes `Charge` et `Décharge`, séries `Uc` et `E` |
+| `celerite_us_1` | `celerite_us_1.html` | Capteur à ultrasons, mesure point par point `Δt = f(d)` |
+| `celerite_us_2` | `celerite_us_2.html` | Capteur à ultrasons, mesure temporelle rapide `E = f(t)` |
+| `mariotte` | `mariotte.html` | Capteur de pression sur A0, `P = f(V)` |
+| `newton` | `newton.html` | Capteur de température sur A0, `T = f(t)` en mode temporel |
+
+Le nom est insensible à la casse. Un nom inconnu affiche un message
+d'erreur dans le panneau Informations et retombe sur la démonstration
+RC par défaut.
+
+Ordre de priorité au démarrage :
+
+1. `window.INTERFACE_CONFIG` lorsqu'elle est présente et valide (badge
+   « Intégrée ») ;
+2. paramètre d'URL `?demo=nom` lorsqu'il correspond à une entrée de
+   `window.INTERFACE_DEMOS` (badge « Démo ») ;
+3. démonstration RC de `js/donnees-exemple.js` (badge
+   « Démonstration ») ;
+4. chargement manuel d'un fichier `.json` ou `.ino`, qui remplace la
+   configuration affichée.
+
+Une configuration intégrée invalide laisse donc la place à la
+démonstration demandée par `?demo=`, puis à la démonstration par défaut,
+et son erreur reste signalée. Le lien **Créer une configuration…** est
+masqué dans l'iframe comme dans tout contexte intégré.
 
 ## Notebook
 

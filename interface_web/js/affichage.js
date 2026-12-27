@@ -2682,7 +2682,7 @@
     if (vue.etiquetteBarre !== "Mesures série") {
       vue.etiquetteBarre = "Mesures série";
     }
-    if (vue.badgeSource === "Démonstration") {
+    if (vue.badgeSource === "Démonstration" || vue.badgeSource === "Démo") {
       vue.badgeSource = "Série";
       const badge = $("#badge-source");
       if (badge) {
@@ -3672,9 +3672,38 @@
     }
   }
 
+  function nomDemoUrl() {
+    try {
+      const parametres = new URLSearchParams(window.location.search);
+      return texte(parametres.get("demo")).toLowerCase();
+    } catch (erreur) {
+      return "";
+    }
+  }
+
+  function trouverDemo(nom) {
+    const demos = window.INTERFACE_DEMOS;
+    if (!nom || !demos || typeof demos !== "object"
+        || Array.isArray(demos)) {
+      return null;
+    }
+    if (Object.prototype.hasOwnProperty.call(demos, nom)) {
+      return { cle: nom, config: demos[nom] };
+    }
+    const cles = Object.keys(demos);
+    for (let i = 0; i < cles.length; i += 1) {
+      if (cles[i].toLowerCase() === nom) {
+        return { cle: cles[i], config: demos[cles[i]] };
+      }
+    }
+    return null;
+  }
+
   function initialiser() {
     let config = null;
     let erreurIntegree = "";
+    let erreurDemo = "";
+    let sourceConfig = "";
 
     if (window.INTERFACE_CONFIG !== undefined
         && window.INTERFACE_CONFIG !== null) {
@@ -3687,9 +3716,32 @@
           etiquetteBarre: "Configuration intégrée",
           badgeSource: "Intégrée"
         });
+        sourceConfig = "integree";
       } catch (erreur) {
         erreurIntegree = "Configuration intégrée illisible : "
           + erreur.message;
+      }
+    }
+
+    if (!config) {
+      const nomDemo = nomDemoUrl();
+      if (nomDemo) {
+        const demo = trouverDemo(nomDemo);
+        if (demo) {
+          try {
+            config = appliquerConfiguration(demo.config, {
+              sousTitre: "Configuration de démonstration",
+              etiquetteBarre: "Configuration de démonstration",
+              badgeSource: "Démo"
+            });
+            sourceConfig = "demo";
+          } catch (erreur) {
+            erreurDemo = "Démonstration « " + nomDemo + " » illisible : "
+              + erreur.message;
+          }
+        } else {
+          erreurDemo = "Démonstration « " + nomDemo + " » introuvable.";
+        }
       }
     }
 
@@ -3718,6 +3770,7 @@
         etiquetteBarre: "Données de démonstration",
         badgeSource: "Démonstration"
       });
+      sourceConfig = "defaut";
     }
 
     initialiserOnglets();
@@ -3735,11 +3788,17 @@
     rendre();
 
     if (erreurIntegree) {
-      afficherErreurFichier(
-        erreurIntegree + " Données de démonstration affichées."
-      );
+      const message = erreurIntegree
+        + (sourceConfig === "demo"
+          ? " Démonstration affichée."
+          : " Données de démonstration affichées.");
+      afficherErreurFichier(message);
       annoncer("Configuration intégrée invalide. "
-        + "Données de démonstration affichées.");
+        + "Démonstration affichée.");
+    } else if (erreurDemo) {
+      const message = erreurDemo + " Données de démonstration affichées.";
+      afficherErreurFichier(message);
+      annoncer(message);
     }
   }
 
