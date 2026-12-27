@@ -41,8 +41,8 @@
 										<h1>Documentation</h1>
 										<p class="doc-lead">Créez votre interface de mesures Arduino dans le navigateur : décrivez l'expérience, générez une esquisse prête à téléverser, puis pilotez l'acquisition avec l'interface Web-Sciences, sans installation ni développement web.</p>
 										<ul class="actions doc-actions">
-											<li><a href="interface_web/" class="button primary large">Ouvrir l'interface de mesures</a></li>
-											<li><a href="cree_interface_mesure/" class="button large">Créer mon interface</a></li>
+											<li><a href="interface_web/" class="button primary large" target="_blank" rel="noopener">Ouvrir l'interface de mesures</a></li>
+											<li><a href="cree_interface_mesure/" class="button large" target="_blank" rel="noopener">Créer mon interface</a></li>
 										</ul>
 										<ul class="doc-meta">
 											<li>Chrome et Edge récents pour Web Serial</li>
@@ -73,7 +73,7 @@
 											<div class="doc-step">
 												<span class="doc-step-num">1</span>
 												<h3>Décrivez l'expérience</h3>
-												<p>Ouvrez le <a href="cree_interface_mesure/">créateur d'interface</a>, choisissez le mode de fonctionnement, puis renseignez les séries, les axes, les commandes, les tuiles et les réglages Arduino.</p>
+												<p>Ouvrez le <a href="cree_interface_mesure/" target="_blank" rel="noopener">créateur d'interface</a>, choisissez le mode de fonctionnement, puis renseignez les séries, les axes, les commandes, les tuiles et les réglages Arduino.</p>
 											</div>
 											<div class="doc-step">
 												<span class="doc-step-num">2</span>
@@ -83,7 +83,7 @@
 											<div class="doc-step">
 												<span class="doc-step-num">3</span>
 												<h3>Mesurez dans le navigateur</h3>
-												<p>Ouvrez l'<a href="interface_web/">interface de mesures</a>, chargez l'esquisse <code>.ino</code> ou le fichier <code>.json</code> avec <strong>Charger un fichier…</strong>, cliquez sur <strong>Connecter</strong>, puis lancez la commande de mesure.</p>
+												<p>Ouvrez l'<a href="interface_web/" target="_blank" rel="noopener">interface de mesures</a>, chargez l'esquisse <code>.ino</code> ou le fichier <code>.json</code> avec <strong>Charger un fichier…</strong>, cliquez sur <strong>Connecter</strong>, puis lancez la commande de mesure.</p>
 											</div>
 										</div>
 
@@ -94,7 +94,7 @@
 
 									<section id="createur" class="doc-section">
 										<h2>2. Le créateur d'interface</h2>
-										<p>Le <a href="cree_interface_mesure/">créateur d'interface</a> reproduit dans le navigateur l'interface du programme <code>cree_interface_mesure</code>. Il sert à décrire l'expérience et à produire les fichiers attendus par l'interface de mesures. Le menu <strong>Fichier</strong> permet de créer une nouvelle configuration, d'en charger une, de l'enregistrer ou de quitter.</p>
+										<p>Le <a href="cree_interface_mesure/" target="_blank" rel="noopener">créateur d'interface</a> reproduit dans le navigateur l'interface du programme <code>cree_interface_mesure</code>. Il sert à décrire l'expérience et à produire les fichiers attendus par l'interface de mesures. Le menu <strong>Fichier</strong> permet de créer une nouvelle configuration, d'en charger une, de l'enregistrer ou de quitter.</p>
 
 										<h3>Les onglets du générateur</h3>
 										<div class="doc-table">
@@ -252,7 +252,7 @@
 
 									<section id="interface" class="doc-section">
 										<h2>3. L'interface de mesures</h2>
-										<p>L'<a href="interface_web/">interface de mesures</a> occupe toute la fenêtre du navigateur. Le volet de gauche présente les informations de l'expérience (mode, séries, axes, réglages Arduino et commandes) ; à droite, des onglets commutables affichent les données. En haut se trouvent l'état de la liaison, le bouton <strong>Connecter</strong>, les boutons de commande et les actions de copie.</p>
+										<p>L'<a href="interface_web/" target="_blank" rel="noopener">interface de mesures</a> occupe toute la fenêtre du navigateur. Le volet de gauche présente les informations de l'expérience (mode, séries, axes, réglages Arduino et commandes) ; à droite, des onglets commutables affichent les données. En haut se trouvent l'état de la liaison, le bouton <strong>Connecter</strong>, les boutons de commande et les actions de copie.</p>
 
 										<h3>Au démarrage : la démonstration</h3>
 										<p>Tant qu'aucune configuration n'est chargée, l'interface affiche un jeu de démonstration : charge puis décharge d'un condensateur à travers une résistance sur 10 secondes, avec les séries <code>Uc</code> (tension aux bornes du condensateur) et <code>Ur</code> (tension aux bornes de la résistance). Le badge <strong>Démonstration</strong> rappelle l'origine des données. Recharger la page permet de retrouver cette démonstration.</p>
@@ -806,12 +806,12 @@ digitalWrite(8, LOW);</code></pre>
 											<div class="doc-resource">
 												<h3>Interface de mesures</h3>
 												<p>Version en ligne : <a target="_blank" href="https://www.web-sciences.fr/interface_web/">https://www.web-sciences.fr/interface_web/</a></p>
-												<p><a href="interface_web/">Ouvrir l'interface locale</a></p>
+												<p><a href="interface_web/" target="_blank" rel="noopener">Ouvrir l'interface locale</a></p>
 											</div>
 											<div class="doc-resource">
 												<h3>Créateur d'interface</h3>
 												<p>Version en ligne : <a target="_blank" href="https://www.web-sciences.fr/cree_interface_mesure/">https://www.web-sciences.fr/cree_interface_mesure/</a></p>
-												<p><a href="cree_interface_mesure/">Ouvrir le générateur local</a></p>
+												<p><a href="cree_interface_mesure/" target="_blank" rel="noopener">Ouvrir le générateur local</a></p>
 											</div>
 											<div class="doc-resource">
 												<h3>Ressources et exemples</h3>
@@ -850,8 +850,8 @@ display(HTML(get_interface(config)))
 											<h2>Prêt à créer votre interface ?</h2>
 											<p>Décrivez votre expérience dans le générateur, générez l'esquisse Arduino, puis retrouvez vos mesures dans l'interface Web-Sciences.</p>
 											<ul class="actions doc-actions">
-												<li><a href="cree_interface_mesure/" class="button primary large">Créer mon interface</a></li>
-												<li><a href="interface_web/" class="button large">Ouvrir l'interface de mesures</a></li>
+												<li><a href="cree_interface_mesure/" class="button primary large" target="_blank" rel="noopener">Créer mon interface</a></li>
+												<li><a href="interface_web/" class="button large" target="_blank" rel="noopener">Ouvrir l'interface de mesures</a></li>
 											</ul>
 										</div>
 									</section>
