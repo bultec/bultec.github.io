@@ -93,7 +93,6 @@ window.INTERFACE_DEMOS = {
   commande: {
     version: 2,
     mode: "commande",
-    titre: "Commande de deux leds",
     precision: "3",
     car_par_ligne: "70",
     tableau_masjuscule: false,
@@ -107,7 +106,7 @@ window.INTERFACE_DEMOS = {
     commandes: [
       { texte_bouton: "Rouge", arduino: "rouge" },
       { texte_bouton: "Vert", arduino: "vert" },
-      { texte_bouton: "Stop", arduino: "stop" }
+      { texte_bouton: "Stop", arduino: "eteindre" }
     ],
     series: [],
     tuiles: [
