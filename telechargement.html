@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
 <html>
 	<head>
-		<title>Web Sciences - Mesures Arduino</title>
+		<title>Web Sciences - Ressources et téléchargements</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
 		<meta name="Robots" content="all">
@@ -10,6 +10,7 @@
 		<meta name="keywords" content="physique,chimie,lyc&eacute;e,lycee,Arduino,interface,mesure,mesures,laboratoire,labo,web_sciences.py,
 		web-sciences,duinolabo,&eacute;ducation,bac,lyc&eacute;e,enseignement,spécialité,premi&egrave;re,terminale,scientifique">
 		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="assets/css/style.css" />
 	</head>
 	<body class="is-preload">
 
@@ -37,52 +38,235 @@
 								<div>
 									<header class="main">
 										<h1></h1>
-										<h1>Téléchargement</h1>
+										<h1>Ressources et téléchargements</h1>
 									</header>
 
-									<h2>Fichiers Arduino</h2>
-									<ul>
-										<li><a href="programmes/capteur_pression_1/capteur_pression_1.ino" download>capteur_pression_1.ino</a></li>
-										<li><a href="programmes/capteur_pression_2/capteur_pression_2.ino" download>capteur_pression_2.ino</a></li>
-										<li><a href="programmes/capteur_temperature/capteur_temperature.ino" download>capteur_température.ino</a></li>
-										<li><a href="programmes/capteur_us/capteur_us.ino" download>capteur_us.ino</a></li>
-										<li><a href="programmes/capteur_us_tempo/capteur_us_tempo.ino" download>capteur_us_tempo.ino</a></li>
-										<li><a href="programmes/circuit_rc/circuit_rc.ino" download>circuit_rc.ino</a></li>
-										<li><a href="programmes/circuit_rc_param/circuit_rc_param.ino">circuit_rc_param.ino</a></li>
-										<li><a href="programmes/circuit_rc_rapide/circuit_rc_rapide.ino" download>circuit_rc_rapide.ino</a></li>
-									</ul>
+									<p>Cette page regroupe les outils, les programmes <em>Arduino</em>, les notebooks et les autres fichiers utiles pour utiliser <em>Web Sciences</em>. Pour une première prise en main, consultez le <a href="mode_emploi.html">mode d'emploi</a> et la <a href="documentation.html">documentation</a>.</p>
 
-									<h2>Bibliothèque Web-Sciences</h2>
-									<ul>
-										<li><a href="programmes/web_sciences.py" download>web_sciences.py</a></li>
-										<li><a href="programmes/web_sciences_complet.html" download>web_sciences_complet.html</a></li>
-										<li><a href="programmes/insere_code.py" download>insere_code.py</a></li>
-									</ul>
+									<p class="fond_colore"><strong>Deux outils actuels :</strong> le <a href="cree_interface_mesure/">créateur d'interface</a> sert à préparer une expérience et à générer une esquisse <em>Arduino</em> ; l'<a href="interface_web/">interface de mesures</a> sert à charger la configuration et à réaliser les mesures dans le navigateur. Les ressources signalées comme relevant de l'ancienne bibliothèque Python concernent l'API historique <code>web_sciences.py</code>.</p>
 
-									<h2>Notebooks de démonstration</h2>
+									<p class="en-cours-redaction"><strong>Pages d'exemples en cours de rédaction.</strong> Les pages <a href="circuit_rc.html">Circuit RC</a>, <a href="celerite_us_1.html">Célérité des ultrasons (1)</a>, <a href="celerite_us_2.html">Célérité des ultrasons (2)</a>, <a href="mariotte.html">Loi de Mariotte</a> et <a href="newton.html">Loi phénoménologique de Newton</a> sont en cours de mise à jour. Les fichiers associés restent disponibles ci-dessous.</p>
+
+									<h2>Interface actuelle et démonstrations</h2>
+									<p>Ces esquisses, générées par le créateur d'interface, embarquent leur configuration et sont associées aux pages de démonstration.</p>
+									<div class="table-wrapper">
+										<table>
+											<thead>
+												<tr>
+													<th>Fichier</th>
+													<th>Description</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><a href="programmes/potentiometre_tempo/potentiometre_tempo.ino" download>potentiometre_tempo.ino</a></td>
+													<td>Démo <a href="demo_temporel.html">Mode temporel</a> : tension délivrée par un potentiomètre sur A0, mesure sur 20 s avec 250 points.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/potentiometre_point/potentiometre_point.ino" download>potentiometre_point.ino</a></td>
+													<td>Démo <a href="demo_point.html">Mode point</a> : mesure ponctuelle de la tension délivrée par un potentiomètre sur A0.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/leds/leds.ino" download>leds.ino</a></td>
+													<td>Démo <a href="demo_commande.html">Mode commande</a> : commandes Rouge, Vert et Stop pour deux leds sur les broches 4 et 5, avec les tuiles ROUGE, VERT et ÉTAT.</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+									<h2>Exemples de physique</h2>
+									<p>Les pages d'exemples sont en cours de relecture. Les programmes ci-dessous correspondent aux montages décrits dans ces pages ; les notebooks et les liens Binder sont regroupés dans la section suivante.</p>
+									<div class="table-wrapper">
+										<table>
+											<thead>
+												<tr>
+													<th>Fichier</th>
+													<th>Exemple</th>
+													<th>Description</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><a href="programmes/circuit_rc/circuit_rc.ino" download>circuit_rc.ino</a></td>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td>Charge et décharge d'un condensateur ; envoie les tensions E et u<sub>C</sub> sur la liaison série.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/circuit_rc_param/circuit_rc_param.ino" download>circuit_rc_param.ino</a><br />et <a href="programmes/circuit_rc_param/a_utils.ino" download>a_utils.ino</a></td>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td>Variante avec choix de la durée et du nombre de points de mesure. Télécharger les deux fichiers dans un même dossier <code>circuit_rc_param</code>.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/circuit_rc_rapide/circuit_rc_rapide.ino" download>circuit_rc_rapide.ino</a></td>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td>Variante rapide (constante de temps d'environ 100 ms) : les données sont stockées puis envoyées après la boucle de mesures.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/capteur_us/capteur_us.ino" download>capteur_us.ino</a></td>
+													<td><a href="celerite_us_1.html">Célérité des ultrasons (1)</a></td>
+													<td>Mesure par points du temps de parcours aller-retour d'une onde ultrasonore (capteur sur la broche 4).</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/capteur_us_tempo/capteur_us_tempo.ino" download>capteur_us_tempo.ino</a></td>
+													<td><a href="celerite_us_2.html">Célérité des ultrasons (2)</a></td>
+													<td>Mesure temporelle rapide de l'état du capteur ultrasonore (200 points sur 5 ms).</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/capteur_pression_1/capteur_pression_1.ino" download>capteur_pression_1.ino</a></td>
+													<td><a href="mariotte.html">Loi de Mariotte</a></td>
+													<td>Programme d'étalonnage : envoie en continu la pression calculée à partir du capteur sur A0.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/capteur_pression_2/capteur_pression_2.ino" download>capteur_pression_2.ino</a></td>
+													<td><a href="mariotte.html">Loi de Mariotte</a></td>
+													<td>À la commande « mesure », renvoie la pression calculée à partir du capteur sur A0.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/capteur_temperature/capteur_temperature.ino" download>capteur_temperature.ino</a></td>
+													<td><a href="newton.html">Loi phénoménologique de Newton</a></td>
+													<td>À la commande « mesure », envoie la température mesurée sur A0 (50 points sur 400 s) ; arrêt avec « stop ».</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+									<h2>Pages HTML des exemples</h2>
+									<p>Ces pages HTML correspondent aux anciens formats d'échange proposés dans les exemples : utilisation avec Python ou copier-coller vers un tableur comme <em>Régressi</em> ou <em>Excel</em>. Elles s'ouvrent directement dans le navigateur.</p>
+									<div class="table-wrapper">
+										<table>
+											<thead>
+												<tr>
+													<th>Exemple</th>
+													<th>Format Python</th>
+													<th>Format tableur</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/circuit_rc_pyt.html">circuit_rc_pyt.html</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/circuit_rc_tab.html">circuit_rc_tab.html</a></td>
+												</tr>
+												<tr>
+													<td><a href="celerite_us_1.html">Célérité des ultrasons (1)</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/ultrasons_1_pyt.html">ultrasons_1_pyt.html</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/ultrasons_1_tab.html">ultrasons_1_tab.html</a></td>
+												</tr>
+												<tr>
+													<td><a href="celerite_us_2.html">Célérité des ultrasons (2)</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/ultrasons_2_pyt.html">ultrasons_2_pyt.html</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/ultrasons_2_tab.html">ultrasons_2_tab.html</a></td>
+												</tr>
+												<tr>
+													<td><a href="mariotte.html">Loi de Mariotte</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/mariotte_pyt.html">mariotte_pyt.html</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/mariotte_tab.html">mariotte_tab.html</a></td>
+												</tr>
+												<tr>
+													<td><a href="newton.html">Loi phénoménologique de Newton</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/temperature_pyt.html">temperature_pyt.html</a></td>
+													<td><a target="_blank" rel="noopener" href="programmes/html/temperature_tab.html">temperature_tab.html</a></td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+									<h2>Notebooks et liens Binder</h2>
+									<p>Les notebooks utilisent l'ancienne API Python <code>web_sciences.py</code>. Ils peuvent être ouverts en ligne avec les liens Binder ci-dessous ou téléchargés pour une utilisation locale.</p>
+									<div class="table-wrapper">
+										<table>
+											<thead>
+												<tr>
+													<th>Notebook</th>
+													<th>Exemple</th>
+													<th>Description</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><a href="programmes/notebooks/CircuitRC.ipynb" download>CircuitRC.ipynb</a></td>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td>Mesure de la constante de temps d'un circuit RC série.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/notebooks/circuit_rc_param.ipynb" download>circuit_rc_param.ipynb</a></td>
+													<td><a href="circuit_rc.html">Circuit RC</a></td>
+													<td>Mode temporel paramétrable ; à utiliser avec <code>circuit_rc_param.ino</code>.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/notebooks/celerite_ultrasons_1_prof.ipynb" download>celerite_ultrasons_1_prof.ipynb</a></td>
+													<td><a href="celerite_us_1.html">Célérité des ultrasons (1)</a></td>
+													<td>Principe du radar de recul et mesure de la célérité des ultrasons par points.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/notebooks/test_ultrasons_tempo.ipynb" download>test_ultrasons_tempo.ipynb</a></td>
+													<td><a href="celerite_us_2.html">Célérité des ultrasons (2)</a></td>
+													<td>Mesure temporelle de la durée de parcours d'une onde ultrasonore.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/notebooks/loi_mariotte_prof.ipynb" download>loi_mariotte_prof.ipynb</a></td>
+													<td><a href="mariotte.html">Loi de Mariotte</a></td>
+													<td>Étude du comportement d'un gaz lorsque la pression ou le volume varie.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/notebooks/temperature_demo.ipynb" download>temperature_demo.ipynb</a></td>
+													<td><a href="newton.html">Loi phénoménologique de Newton</a></td>
+													<td>Mesures temporelles de température et étude de la loi de refroidissement.</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+									<h3>Ouvrir les notebooks avec Binder</h3>
 									<ul>
-										<li><a href="programmes/notebooks/celerite_ultrasons_1_prof.ipynb" download>celerite_ultrasons_1_prof.ipynb</a></li>
-										<li><a href="programmes/notebooks/test_ultrasons_tempo.ipynb" download>test_ultrasons_tempo.ipynb</a></li>
-										<li><a href="programmes/notebooks/CircuitRC.ipynb" download>CircuitRC.ipynb</a></li>
-										<li><a href="programmes/notebooks/circuit_rc_param.ipynb">circuit_rc_param.ipynb</a></li>
-										<li><a href="programmes/notebooks/loi_mariotte_prof.ipynb" download>loi_mariotte_prof.ipynb</a></li>
-										<li><a href="programmes/notebooks/temperature_demo.ipynb" download>temperature_demo.ipynb</a></li>
-									</ul>
-									<h2>Liens Binder</h2>
-									<ul>
-										<li><a target="_blank" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=demo_circuit_rc%2FCircuitRC.ipynb">
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=demo_circuit_rc%2FCircuitRC.ipynb">
 											Circuit RC</a></li>
-										<li><a href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?urlpath=%2Fdoc%2Ftree%2Fdemo_circuit_rc%2Fcircuit_rc_param.ipynb" target="_blank">
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?urlpath=%2Fdoc%2Ftree%2Fdemo_circuit_rc%2Fcircuit_rc_param.ipynb">
 											Circuit RC avec choix de la durée et du nombre de points de mesure</a></li>
-										<li><a target="_blank" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=ultrasons_1%2Fcelerite_ultrasons_1_prof.ipynb">
-										    Célérité des ultrasons (mesure par points)</a></li>
-										<li><a target="_blank" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=ultrasons_2%2Ftest_ultrasons_tempo.ipynb">
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=ultrasons_1%2Fcelerite_ultrasons_1_prof.ipynb">
+											Célérité des ultrasons (mesure par points)</a></li>
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=ultrasons_2%2Ftest_ultrasons_tempo.ipynb">
 											Célérité des ultrasons (mesure temporelle)</a></li>
-										<li><a target="_blank" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=loi_mariotte%2Floi_mariotte_prof.ipynb">
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=loi_mariotte%2Floi_mariotte_prof.ipynb">
 											Loi de Mariotte</a></li>
-										<li><a target="_blank" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=temperature%2Ftemperature_demo.ipynb">
+										<li><a target="_blank" rel="noopener" href="https://mybinder.org/v2/gh/bultec/physique_chimie_lycee/HEAD?labpath=temperature%2Ftemperature_demo.ipynb">
 											Loi phénoménologique de Newton</a></li>
-									</ul>	
+									</ul>
+
+									<h2>Ancienne bibliothèque Python et modèles</h2>
+									<p>Ces fichiers relèvent de l'ancienne API Python (<code>WebSciences(my_init)</code>). Ils sont conservés pour les pages et notebooks historiques ; les nouvelles expériences passent par le <a href="cree_interface_mesure/">créateur d'interface</a> et l'<a href="interface_web/">interface de mesures</a>. La <a href="documentation_my_init.html">documentation historique de l'API <code>my_init</code></a> reste consultable.</p>
+									<div class="table-wrapper">
+										<table>
+											<thead>
+												<tr>
+													<th>Fichier</th>
+													<th>Description</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><a href="programmes/web_sciences.py" download>web_sciences.py</a></td>
+													<td>Bibliothèque Python historique de pilotage de la carte <em>Arduino</em>.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/web_sciences_complet.html" download>web_sciences_complet.html</a></td>
+													<td>Modèle de page HTML autonome utilisé avec l'ancienne API.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/insere_code.py" download>insere_code.py</a></td>
+													<td>Script Python qui insère un code JavaScript dans le modèle HTML.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/template_temporel/template_temporel.ino" download>template_temporel.ino</a></td>
+													<td>Modèle commenté de programme <em>Arduino</em> en mode temporel, à adapter.</td>
+												</tr>
+												<tr>
+													<td><a href="programmes/template_commande/template_commande.ino" download>template_commande.ino</a></td>
+													<td>Modèle commenté de programme <em>Arduino</em> en mode commande, à adapter.</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
 								</div>
 
 						</div>

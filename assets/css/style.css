@@ -37,6 +37,19 @@ margin-top: 3px;
     border-radius: 10px;
 }
 
+.en-cours-redaction {
+    margin: 0 0 24px;
+    padding: 12px 18px;
+    border-left: 5px solid #d97706;
+    border-radius: 8px;
+    background-color: #fff4dc;
+    color: #4a3200;
+}
+
+.en-cours-redaction strong {
+    color: #8a4b00;
+}
+
 .code_special{
     background:#555;
     color:white;
