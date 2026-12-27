@@ -20,7 +20,7 @@ window.INTERFACE_DEMOS = {
     stop_possible: true,
     axes: {
       x_grandeur: "t",
-      x_unite: "ms",
+      x_unite: "s",
       y_grandeur: "U",
       y_unite: "V"
     },
