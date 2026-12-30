@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
- * Esquisse Arduino générée par cree_interface_mesure.py
- * Interface HTML : potentiometre_point.html
+ * Esquisse Arduino générée par cree_interface_mesure
+ * Interface : potentiometre_point
  * Esquisse : potentiometre_point
  * Mode : point
  *

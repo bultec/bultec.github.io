@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
- * Esquisse Arduino générée par cree_interface_mesure.py
- * Interface HTML : potentiometre_tempo.html
+ * Esquisse Arduino générée par cree_interface_mesure
+ * Interface : potentiometre_tempo
  * Esquisse : potentiometre_tempo
  * Mode : temporel
  *

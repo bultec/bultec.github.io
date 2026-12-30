@@ -108,7 +108,7 @@ window.WebSciences = window.WebSciences || {};
     );
     const stopPossible = Boolean(config.stop_possible) || declenchementFront;
     const lignes = [
-      "// --- configuration générée par cree_html.py ---",
+      "// --- configuration générée par cree_interface_mesure ---",
       "var mode = " + jsChaine(mode) + ";",
       "",
       "var commandes = " + jsListeObjets(config.commandes, ["texte_bouton", "arduino"]) + ";"
@@ -1068,10 +1068,12 @@ window.WebSciences = window.WebSciences || {};
     }) || (abscisseArduino && Boolean(abscissePin)
       && abscisseType === "tension");
 
+    const nomInterface = (nomHtml || nom + ".html")
+      .replace(/\.html?$/i, "");
     const lignes = [
       "/* ------------------------------------------------------------------",
-      " * Esquisse Arduino générée par cree_interface_mesure.py",
-      " * Interface HTML : " + (nomHtml || nom + ".html"),
+      " * Esquisse Arduino générée par cree_interface_mesure",
+      " * Interface : " + nomInterface,
       " * Esquisse : " + nom,
       " * Mode : " + mode,
       " *",

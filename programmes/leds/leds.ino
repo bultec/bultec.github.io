@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------
- * Esquisse Arduino générée par cree_interface_mesure.py
- * Interface HTML : leds.html
+ * Esquisse Arduino générée par cree_interface_mesure
+ * Interface : leds
  * Esquisse : leds
  * Mode : commande
  *
