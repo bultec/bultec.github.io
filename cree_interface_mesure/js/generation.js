@@ -270,6 +270,32 @@ window.WebSciences = window.WebSciences || {};
       }
     }
 
+    if (config.mode === "temporel" && ard.declenchement_front) {
+      const pinBrut = ard.declenchement_pin;
+      const declenchementPin = String(
+        pinBrut === undefined || pinBrut === null ? "2" : pinBrut
+      ).trim();
+      if (!declenchementPin) {
+        throw new Error("Renseigne la broche de déclenchement.");
+      }
+      if (!PIN_VALIDE.test(declenchementPin)) {
+        throw new Error(
+          "La broche de déclenchement est invalide : lettres, chiffres "
+          + "ou soulignés uniquement."
+        );
+      }
+      const sensBrut = ard.declenchement_sens;
+      const sens = String(
+        sensBrut === undefined || sensBrut === null ? "montant" : sensBrut
+      );
+      if (sens !== "montant" && sens !== "descendant") {
+        throw new Error(
+          "Le sens du déclenchement doit être « montant » ou "
+          + "« descendant »."
+        );
+      }
+    }
+
     (ard.series || []).forEach(function (reglage, indice) {
       const pin = String((reglage && reglage.pin) || "").trim();
       if (pin && !PIN_VALIDE.test(pin)) {
@@ -603,6 +629,32 @@ window.WebSciences = window.WebSciences || {};
       ard.declenchement_front = source.includes(
         "bool attendre_declenchement()"
       );
+      const pinDeclenchement = valeurConstante(source, "pin_declenchement")
+        || valeurConstante(source, "PIN_DECLENCHEMENT");
+      if (pinDeclenchement !== null && PIN_VALIDE.test(pinDeclenchement)) {
+        ard.declenchement_pin = pinDeclenchement;
+      } else if (
+        ard.declenchement_pin === undefined
+        || ard.declenchement_pin === null
+      ) {
+        ard.declenchement_pin = "2";
+      }
+      if (/etat_precedent\s*==\s*HIGH\s*&&\s*etat_courant\s*==\s*LOW/.test(
+        source
+      )) {
+        ard.declenchement_sens = "descendant";
+      } else if (
+        /etat_precedent\s*==\s*LOW\s*&&\s*etat_courant\s*==\s*HIGH/.test(
+          source
+        )
+      ) {
+        ard.declenchement_sens = "montant";
+      } else if (
+        ard.declenchement_sens === undefined
+        || ard.declenchement_sens === null
+      ) {
+        ard.declenchement_sens = "montant";
+      }
       etat.stop_possible = source.includes("bool commande_stop_recue()");
     }
 

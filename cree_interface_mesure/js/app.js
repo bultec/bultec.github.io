@@ -59,10 +59,13 @@
   const arduinoPoints = $("#arduino-points");
   const arduinoRapide = $("#arduino-rapide");
   const arduinoDeclenchementFront = $("#arduino-declenchement-front");
+  const arduinoDeclenchementPin = $("#arduino-declenchement-pin");
+  const arduinoDeclenchementSens = $("#arduino-declenchement-sens");
 
   const fsArduinoSeries = $("#fs-arduino-series");
   const fsArduinoAbscisse = $("#fs-arduino-abscisse");
   const fsArduinoTempo = $("#fs-arduino-tempo");
+  const fsArduinoDeclenchement = $("#arduino-declenchement-champs");
   const arduinoSeriesLignes = $("#arduino-series-lignes");
 
   const apercuConfiguration = $("#apercu-configuration");
@@ -928,6 +931,9 @@
     fsArduinoSeries.hidden = mode === "commande";
     fsArduinoAbscisse.hidden = !(mode === "point" && !abscisseSaisie.checked);
     fsArduinoTempo.hidden = mode !== "temporel";
+    fsArduinoDeclenchement.hidden = !(
+      mode === "temporel" && arduinoDeclenchementFront.checked
+    );
   }
 
   /* --- Onglets -------------------------------------------------------- */
@@ -1283,7 +1289,9 @@
           controlerArduino
         ),
         rapide: arduinoRapide.checked,
-        declenchement_front: arduinoDeclenchementFront.checked
+        declenchement_front: arduinoDeclenchementFront.checked,
+        declenchement_pin: arduinoDeclenchementPin.value.trim(),
+        declenchement_sens: arduinoDeclenchementSens.value
       }
     };
 
@@ -1640,7 +1648,9 @@
         duree: arduinoDuree.value,
         points: arduinoPoints.value,
         rapide: arduinoRapide.checked,
-        declenchement_front: arduinoDeclenchementFront.checked
+        declenchement_front: arduinoDeclenchementFront.checked,
+        declenchement_pin: arduinoDeclenchementPin.value,
+        declenchement_sens: arduinoDeclenchementSens.value
       }
     };
 
@@ -1769,6 +1779,11 @@
     arduinoDeclenchementFront.checked = booleen(
       ard.declenchement_front, false
     );
+    arduinoDeclenchementPin.value = texte(ard.declenchement_pin, "2");
+    arduinoDeclenchementSens.value =
+      texte(ard.declenchement_sens, "montant") === "descendant"
+        ? "descendant"
+        : "montant";
 
     let mode = texte(etat.mode, "temporel");
     if (WS.MODES.indexOf(mode) === -1) {
@@ -2229,6 +2244,8 @@
     arduinoPoints.value = "100";
     arduinoRapide.checked = false;
     arduinoDeclenchementFront.checked = false;
+    arduinoDeclenchementPin.value = "2";
+    arduinoDeclenchementSens.value = "montant";
 
     clesInconnues = {};
     champsTuilesInconnus = {};
@@ -2252,6 +2269,7 @@
     });
 
     abscisseSaisie.addEventListener("change", majArduinoUi);
+    arduinoDeclenchementFront.addEventListener("change", majArduinoUi);
 
     fenetre.addEventListener("input", planifierApercu);
     fenetre.addEventListener("change", planifierApercu);

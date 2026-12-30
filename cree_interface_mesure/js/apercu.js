@@ -1030,6 +1030,12 @@ window.WebSciences = window.WebSciences || {};
     const nPoints = entier(ard.points, 100);
     const rapide = Boolean(ard.rapide);
     const declenchementFront = Boolean(ard.declenchement_front);
+    const declenchementPin = (
+      String(ard.declenchement_pin || "").trim() || "2"
+    ).replace(/\*\//g, "* /");
+    const declenchementSens = ard.declenchement_sens === "descendant"
+      ? "descendant"
+      : "montant";
     const nomHtmlBrut = String(config.nom_html || "").trim();
     const nomHtml = (nomHtmlBrut
       ? (/\.html?$/i.test(nomHtmlBrut) ? nomHtmlBrut : nomHtmlBrut + ".html")
@@ -1411,6 +1417,13 @@ window.WebSciences = window.WebSciences || {};
     }
 
     if (mode === "temporel" && declenchementFront) {
+      const frontMontant = declenchementSens !== "descendant";
+      const conditionFront = frontMontant
+        ? "etat_precedent == LOW && etat_courant == HIGH"
+        : "etat_precedent == HIGH && etat_courant == LOW";
+      const libelleFront = frontMontant
+        ? "front montant (0 -> 1)"
+        : "front descendant (1 -> 0)";
       lignes.push(
         "// --- attente du déclenchement ---",
         "bool attendre_declenchement() {",
@@ -1419,17 +1432,22 @@ window.WebSciences = window.WebSciences || {};
       lignes.push.apply(lignes, zone(
         "attendre_declenchement",
         corpsUtilisateur(zones, "attendre_declenchement", [
-          "  // TODO : attends un déclenchement extérieur "
-          + "(bascule, capteur...).",
-          "  // Exemple avec une entrée active à l'état bas :",
-          "  // const int pin_declenchement = 2;",
-          "  // pinMode(pin_declenchement, INPUT_PULLUP);",
-          "  // while (ok && "
-          + "(digitalRead(pin_declenchement) == LOW)) {",
-          "  //   if (commande_stop_recue()) {",
-          "  //     ok = false;",
-          "  //   }",
-          "  // }"
+          "  // Attente d'un " + libelleFront + " sur l'entrée.",
+          "  // Le niveau au repos est fixé par le montage "
+          + "(pas de pull-up interne).",
+          "  const int pin_declenchement = " + declenchementPin + ";",
+          "  pinMode(pin_declenchement, INPUT);",
+          "  bool etat_precedent = digitalRead(pin_declenchement);",
+          "  while (ok) {",
+          "    bool etat_courant = digitalRead(pin_declenchement);",
+          "    if (" + conditionFront + ") {",
+          "      break;",
+          "    }",
+          "    etat_precedent = etat_courant;",
+          "    if (commande_stop_recue()) {",
+          "      ok = false;",
+          "    }",
+          "  }"
         ]),
         "  "
       ));

@@ -596,6 +596,14 @@ input[type="radio"]:disabled {
   margin-top: 0;
 }
 
+#arduino-declenchement-champs {
+  margin-top: 8px;
+}
+
+#arduino-declenchement-champs[hidden] {
+  display: none;
+}
+
 /* --- Grilles de formulaire ------------------------------------------- */
 
 .grille-formulaire {

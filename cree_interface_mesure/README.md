@@ -139,8 +139,9 @@ transition.
   sur l'esquisse Arduino ; l'affichage des tuiles l'ignore.
 - **Arduino** : nom de l'esquisse, tension de référence, ADC,
   broches et types des séries, abscisse envoyée par Arduino, acquisition
-  temporelle et déclenchement par front. Ces réglages sont toujours actifs
-  selon le mode ; l'esquisse est générée par **Générer le fichier Arduino**.
+  temporelle et déclenchement par front (broche et sens du front). Ces
+  réglages sont toujours actifs selon le mode ; l'esquisse est générée par
+  **Générer le fichier Arduino**.
   Une broche de série vide, ou une abscisse vide en mode point lorsque
   l'abscisse n'est pas saisie, produit une mesure calculée plutôt qu'une
   lecture physique.
@@ -195,7 +196,10 @@ La génération applique les mêmes validations que la version Python :
 - nom d'esquisse valide et broches valides pour les séries et pour
   l'abscisse non saisie en mode point (esquisse Arduino). Une broche vide
   est acceptée et produit une série ou une abscisse calculée ; une broche
-  non vide doit respecter `[A-Za-z0-9_]+`.
+  non vide doit respecter `[A-Za-z0-9_]+` ;
+- déclenchement par front activé en mode temporel : broche de déclenchement
+  requise et conforme à `[A-Za-z0-9_]+`, sens du front `montant` ou
+  `descendant`.
 
 Le nom de sortie est utilisé sans extension pour l'esquisse et la
 configuration JSON (le nom de l'esquisse sert de repli). Lors de la
@@ -255,9 +259,10 @@ Selon le navigateur, l'écriture se fait de deux façons :
   sans marqueurs dans `setup()`, est aussi relue en récupérant les lignes
   personnalisées ajoutées dans cette fonction.
 - Les constantes `VREF`, `ADC_MAX`, `PIN_SERIE_n`, `PIN_ABSCISSE`,
-  `DUREE_MS`, `N_POINTS` et `PIN_<cle>` des tuiles, ainsi que les
-  expressions de lecture par défaut, sont relues dans l'esquisse pour
-  mettre le formulaire à jour.
+  `DUREE_MS`, `N_POINTS`, `pin_declenchement` et `PIN_<cle>` des tuiles,
+  ainsi que les expressions de lecture par défaut, sont relues dans
+  l'esquisse pour mettre le formulaire à jour. Le sens du front est déduit
+  de la condition de détection présente dans `attendre_declenchement()`.
 - Les lectures générées sont optimisées : chaque voie physique affecte sa
   variable de mesure puis la renvoie, par exemple
   `mesure_serie_1 = analogRead(PIN_SERIE_1) * VREF / ADC_MAX;` suivi de
@@ -357,11 +362,14 @@ Selon le navigateur, l'écriture se fait de deux façons :
   les mesures du même cycle. Une valeur de série non finie est affichée
   comme absente par `source/interface_web`.
 - L'option **Déclenchement par front** (mode temporel) ajoute une fonction
-  `bool attendre_declenchement()` avec sa zone utilisateur. L'esquisse
-  attend alors un événement extérieur (bascule, capteur, etc.) avant de
-  lancer l'acquisition. La page affiche automatiquement un bouton **Stop**,
-  et un clic sur ce bouton met la variable `ok` à `false` pour interrompre
-  l'attente et terminer proprement la mesure.
+  `bool attendre_declenchement()` avec sa zone utilisateur et affiche les
+  réglages **Broche de déclenchement** (par défaut `2`) et **Sens du front**
+  (`montant` 0 → 1 ou `descendant` 1 → 0). Le code généré configure l'entrée
+  en `INPUT`, sans pull-up interne : le niveau au repos est fixé par le
+  montage extérieur. Il mémorise l'état précédent et attend le front choisi
+  avant de lancer l'acquisition. La page affiche automatiquement un bouton
+  **Stop**, et un clic sur ce bouton met la variable `ok` à `false` pour
+  interrompre l'attente et terminer proprement la mesure.
 - En **acquisition rapide**, l'horodatage utilise `micros()` plutôt que
   `millis()` : les mesures sont stockées en RAM sans écriture série, donc
   les temps restent précis même avec des intervalles courts (par exemple

@@ -351,10 +351,22 @@
                     <span>Acquisition rapide (stocke puis envoie à la fin)</span>
                   </label>
                   <label class="case"
-                         title="Ajoute la fonction attendre_declenchement() à compléter dans l'esquisse ; le bouton Stop est ajouté automatiquement à la page.">
+                         title="Ajoute la fonction attendre_declenchement() avec la broche et le sens du front choisis ; le bouton Stop est ajouté automatiquement à la page.">
                     <input type="checkbox" id="arduino-declenchement-front">
                     <span>Déclenchement par front</span>
                   </label>
+                </div>
+                <div class="grille-formulaire grille-arduino grille-deux"
+                     id="arduino-declenchement-champs" hidden>
+                  <label for="arduino-declenchement-pin">Broche de déclenchement :</label>
+                  <input type="text" id="arduino-declenchement-pin"
+                         class="champ-broche" value="2" autocomplete="off">
+
+                  <label for="arduino-declenchement-sens">Sens du front :</label>
+                  <select id="arduino-declenchement-sens">
+                    <option value="montant">Front montant (0 → 1)</option>
+                    <option value="descendant">Front descendant (1 → 0)</option>
+                  </select>
                 </div>
               </fieldset>
             </div>
