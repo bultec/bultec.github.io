@@ -159,7 +159,7 @@ window.INTERFACE_DEMOS = {
     stop_possible: false,
     axes: {
       x_grandeur: "t",
-      x_unite: "ms",
+      x_unite: "s",
       y_grandeur: "U",
       y_unite: "V"
     },
@@ -169,13 +169,13 @@ window.INTERFACE_DEMOS = {
     ],
     series: [
       {
-        grandeur: "Uc",
+        grandeur: "E",
         unite: "V",
         arduino_pin: "A0",
         arduino_type: "tension"
       },
       {
-        grandeur: "E",
+        grandeur: "Uc",
         unite: "V",
         arduino_pin: "A1",
         arduino_type: "tension"
@@ -189,7 +189,7 @@ window.INTERFACE_DEMOS = {
       abscisse_pin: "",
       abscisse_type: "tension",
       duree: "7000",
-      points: "50",
+      points: "80",
       rapide: false,
       declenchement_front: false
     }
